@@ -1,6 +1,7 @@
 package org.chypakk;
 
 import java.util.ArrayList;
+import java.util.LinkedList;
 import java.util.List;
 import java.util.Random;
 
@@ -28,12 +29,14 @@ public class Map {
     private void generateRooms() {
         List<Room> rooms = new ArrayList<>();
         Random random = new Random();
-        for (int i = 0; i < 5; i++) {
+        int COUNT_ROOMS = 5;
+
+        for (int i = 0; i < COUNT_ROOMS; i++) {
             rooms.add(new Room(
                     random.nextInt(1, WIDTH - 10),
                     random.nextInt(1, HEIGHT - 5),
                     random.nextInt(4, 10),
-                    random.nextInt(3, 8)
+                    random.nextInt(4, 8)
             ));
         }
 
@@ -44,7 +47,7 @@ public class Map {
                 }
             }
         }
-
+        connectRooms(rooms);
         addWalls();
     }
     
@@ -69,8 +72,19 @@ public class Map {
         }
     }
 
-    private void connectRooms(){
+    private void connectRooms(List<Room> rooms){
+        for (int i = 0; i < rooms.size() - 1; i++) {
+            int x1 = rooms.get(i).getCenterX(), y1 = rooms.get(i).getCenterY();
+            int x2 = rooms.get(i + 1).getCenterX(), y2 = rooms.get(i + 1).getCenterY();
 
+            for (int x = Math.min(x1, x2); x <= Math.max(x1, x2) ; x++) {
+                if (map[y1][x] == ' ') map[y1][x] = '.';
+            }
+
+            for (int y = Math.min(y1, y2); y <= Math.max(y1, y2); y++) {
+                if (map[y][x2] == ' ') map[y][x2] = '.';
+            }
+        }
     }
 
     public void draw(){

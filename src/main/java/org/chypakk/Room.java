@@ -44,4 +44,12 @@ public class Room {
     public void setHeight(int height) {
         this.height = height;
     }
+
+    public int getCenterX(){
+        return (x + width + x) / 2;
+    }
+
+    public int getCenterY(){
+        return (y + height + y) / 2;
+    }
 }
