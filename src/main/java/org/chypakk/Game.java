@@ -3,23 +3,32 @@ package org.chypakk;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
+import java.util.Scanner;
 
-public class Map {
+public class Game {
     private static final int WIDTH = 80;
     private static final int HEIGHT = 24;
 
     private char[][] map;
-
     private final List<Room> rooms;
+    private Scanner inputScanner;
 
     private Player player;
 
-    public Map() {
+    public Game() {
         rooms = new ArrayList<>();
         init();
+        inputScanner = new Scanner(System.in);
     }
 
-    public void init() {
+    public void start() {
+        while (true){
+            draw();
+            waitForPlayerInput();
+        }
+    }
+
+    private void init() {
         map = new char[HEIGHT][WIDTH];
         for (int y = 0; y < HEIGHT; y++) {
             for (int x = 0; x < WIDTH; x++) {
@@ -92,27 +101,46 @@ public class Map {
     }
 
     private void generatePlayer() {
-        Room randomRoom = rooms.get(randInt(0, rooms.size()));
+        Room randomRoom = rooms.get(randInt( rooms.size()));
         player = new Player();
         int x = randomRoom.getCenterX();
         int y = randomRoom.getCenterY();
         player.setX(x);
         player.setY(y);
 
-        map[y][x] = '@';
+
     }
 
-    private int randInt(int left, int right) {
+    private int randInt( int right) {
         Random random = new Random();
-        return random.nextInt(left, right);
+        return random.nextInt(0, right);
     }
 
-    public void draw() {
+    private void draw() {
         for (int y = 0; y < HEIGHT; y++) {
             for (int x = 0; x < WIDTH; x++) {
-                System.out.print(map[y][x]);
+                if (player.getX() == x && player.getY() == y)  System.out.print('@');
+                else System.out.print(map[y][x]);
             }
             System.out.println();
+        }
+    }
+
+    private void waitForPlayerInput() {
+        System.out.print("Ваш ход [wasd?]: ");
+        char input = inputScanner.nextLine().toLowerCase().charAt(0);
+        int newX = player.getX(), newY = player.getY();
+
+        switch (input) {
+            case 'w': newY--; break;
+            case 's': newY++; break;
+            case 'a': newX--; break;
+            case 'd': newX++; break;
+        }
+
+        if (map[newY][newX] != '#') {
+            player.setX(newX);
+            player.setY(newY);
         }
     }
 }
