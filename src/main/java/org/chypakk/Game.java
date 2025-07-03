@@ -1,35 +1,58 @@
 package org.chypakk;
 
+import com.googlecode.lanterna.TextColor;
+import com.googlecode.lanterna.graphics.TextGraphics;
+import com.googlecode.lanterna.input.KeyStroke;
+import com.googlecode.lanterna.input.KeyType;
+import com.googlecode.lanterna.screen.Screen;
+import com.googlecode.lanterna.screen.TerminalScreen;
+import com.googlecode.lanterna.terminal.DefaultTerminalFactory;
+
+import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
-import java.util.Scanner;
 
 public class Game {
     private static final int WIDTH = 80;
     private static final int HEIGHT = 24;
+    private int levelRoom = 1;
 
     private char[][] map;
-    private final List<Room> rooms;
-    private Scanner inputScanner;
+    private List<Room> rooms;
+    private final Screen screen;
+    private final TextGraphics graphics;
 
     private Player player;
 
-    public Game() {
+    public Game() throws IOException {
         rooms = new ArrayList<>();
-        init();
-        inputScanner = new Scanner(System.in);
+        screen = new TerminalScreen(new DefaultTerminalFactory().createTerminal());
+
+        System.out.println("Screen size - " + screen.getTerminalSize().getRows() + ", " + screen.getTerminalSize().getColumns());
+        graphics = screen.newTextGraphics();
+
+        generateLevel();
     }
 
-    public void start() {
-        while (true){
+    public void start() throws IOException {
+        screen.startScreen();
+
+        while (true) {
             draw();
-            waitForPlayerInput();
+            KeyStroke key = screen.readInput();
+            if (key.getKeyType() == KeyType.Escape) break;
+            waitForPlayerInput(key);
         }
+
+        screen.stopScreen();
     }
 
-    private void init() {
+    private void generateLevel() {
+        screen.clear();
+
         map = new char[HEIGHT][WIDTH];
+        rooms = new ArrayList<>();
         for (int y = 0; y < HEIGHT; y++) {
             for (int x = 0; x < WIDTH; x++) {
                 map[y][x] = ' ';
@@ -47,9 +70,9 @@ public class Game {
         for (int i = 0; i < COUNT_ROOMS; i++) {
             rooms.add(new Room(
                     random.nextInt(1, WIDTH - 10),
-                    random.nextInt(1, HEIGHT - 5),
+                    random.nextInt(1, HEIGHT - 8),
                     random.nextInt(4, 10),
-                    random.nextInt(4, 8)
+                    random.nextInt(3, 8)
             ));
         }
 
@@ -62,7 +85,9 @@ public class Game {
         }
         connectRooms();
         addWalls();
+        addExit();
     }
+
 
     private void connectRooms() {
         for (int i = 0; i < rooms.size() - 1; i++) {
@@ -80,28 +105,35 @@ public class Game {
     }
 
     private void addWalls() {
+
+
         for (int y = 1; y < HEIGHT; y++) {
             for (int x = 1; x < WIDTH; x++) {
 
                 if (map[y][x] == '.') {
+                    try {
+                        for (int neighY = -1; neighY <= 1; neighY++) {
+                            for (int neighX = -1; neighX <= 1; neighX++) {
 
-                    for (int neighY = -1; neighY <= 1; neighY++) {
-                        for (int neighX = -1; neighX <= 1; neighX++) {
+                                if (map[y + neighY][x + neighX] == ' ') {
+                                    map[y + neighY][x + neighX] = '#';
+                                }
 
-                            if (map[y + neighY][x + neighX] == ' ') {
-                                map[y + neighY][x + neighX] = '#';
                             }
-
                         }
+                    } catch (ArrayIndexOutOfBoundsException e) {
+                        System.out.println("Что-то не так");
                     }
 
                 }
             }
         }
+
     }
 
     private void generatePlayer() {
-        Room randomRoom = rooms.get(randInt( rooms.size()));
+        Random random = new Random();
+        Room randomRoom = rooms.get(random.nextInt(0, rooms.size()));
         player = new Player();
         int x = randomRoom.getCenterX();
         int y = randomRoom.getCenterY();
@@ -111,36 +143,83 @@ public class Game {
 
     }
 
-    private int randInt( int right) {
+    private void addExit() {
         Random random = new Random();
-        return random.nextInt(0, right);
+        Room randomRoom = rooms.get(random.nextInt(0, rooms.size()));
+
+        int randX = random.nextInt(randomRoom.getX() + 1, randomRoom.getX() + randomRoom.getWidth());
+        int randY = random.nextInt(randomRoom.getY() + 1, randomRoom.getY() + randomRoom.getHeight());
+
+        map[randY][randX] = '>';
     }
 
-    private void draw() {
+    private void draw() throws IOException {
         for (int y = 0; y < HEIGHT; y++) {
             for (int x = 0; x < WIDTH; x++) {
-                if (player.getX() == x && player.getY() == y)  System.out.print('@');
-                else System.out.print(map[y][x]);
+                if (player.getX() == x && player.getY() == y) {
+                    graphics.setForegroundColor(TextColor.ANSI.WHITE_BRIGHT);
+                    graphics.setCharacter(x, y, '@');
+                } else {
+                    char tile = map[y][x];
+                    switch (tile) {
+                        case '#':
+                            graphics.setForegroundColor(TextColor.ANSI.CYAN);
+                            graphics.setCharacter(x, y, '#');
+                            break;
+
+                        case '.':
+                            graphics.setForegroundColor(TextColor.ANSI.DEFAULT);
+                            graphics.setCharacter(x, y, '.');
+                            break;
+
+                        case '>':
+                            graphics.setForegroundColor(TextColor.ANSI.YELLOW_BRIGHT);
+                            graphics.setCharacter(x, y, '>');
+                            break;
+                    }
+                }
             }
-            System.out.println();
+
         }
+
+        graphics.setForegroundColor(TextColor.ANSI.WHITE);
+        graphics.putString(1, screen.getTerminalSize().getRows() - 1, "wasd - ходить i - инвентарь");
+        graphics.putString(1, 0, "уровень - " + levelRoom);
+
+        screen.refresh();
     }
 
-    private void waitForPlayerInput() {
-        System.out.print("Ваш ход [wasd?]: ");
-        char input = inputScanner.nextLine().toLowerCase().charAt(0);
-        int newX = player.getX(), newY = player.getY();
+    private void waitForPlayerInput(KeyStroke key) {
+        if (key == null) return;
+        Character input = key.getCharacter();
 
-        switch (input) {
-            case 'w': newY--; break;
-            case 's': newY++; break;
-            case 'a': newX--; break;
-            case 'd': newX++; break;
-        }
+        if (input != null) {
+            int newX = player.getX(), newY = player.getY();
 
-        if (map[newY][newX] != '#') {
-            player.setX(newX);
-            player.setY(newY);
+            switch (input) {
+                case 'w':
+                    newY--;
+                    break;
+                case 's':
+                    newY++;
+                    break;
+                case 'a':
+                    newX--;
+                    break;
+                case 'd':
+                    newX++;
+                    break;
+            }
+
+            if (map[newY][newX] != '#') {
+                player.setX(newX);
+                player.setY(newY);
+            }
+
+            if (map[player.getY()][player.getX()] == '>') {
+                levelRoom++;
+                generateLevel();
+            }
         }
     }
 }
