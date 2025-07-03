@@ -17,9 +17,13 @@ public class Game {
     private static final int WIDTH = 80;
     private static final int HEIGHT = 24;
     private int levelRoom = 1;
+    private int visibleRadius = 4;
 
     private char[][] map;
+    private boolean[][] visible;
+    private boolean[][] explored;
     private List<Room> rooms;
+
     private final Screen screen;
     private final TextGraphics graphics;
 
@@ -39,6 +43,7 @@ public class Game {
         screen.startScreen();
 
         while (true) {
+            updateVisible();
             draw();
             KeyStroke key = screen.readInput();
             if (key.getKeyType() == KeyType.Escape) break;
@@ -52,20 +57,70 @@ public class Game {
         screen.clear();
 
         map = new char[HEIGHT][WIDTH];
+        visible = new boolean[HEIGHT][WIDTH];
+        explored = new boolean[HEIGHT][WIDTH];
         rooms = new ArrayList<>();
+
         for (int y = 0; y < HEIGHT; y++) {
             for (int x = 0; x < WIDTH; x++) {
                 map[y][x] = ' ';
+                visible[y][x] = false;
+                explored[y][x] = false;
             }
         }
 
         generateRooms();
         generatePlayer();
+        updateVisible();
+    }
+
+    private void updateVisible() {
+
+        for (int y = Math.max(0, player.getY() - visibleRadius - 1); y < Math.min(HEIGHT, player.getY()  + visibleRadius + 1); y++) {
+            for (int x = Math.max(0, player.getX() - visibleRadius - 1); x < Math.min(WIDTH, player.getX() + visibleRadius + 1); x++) {
+                visible[y][x] = false;
+            }
+        }
+
+        for (int dy = -visibleRadius; dy < visibleRadius; dy++) {
+            for (int dx = -visibleRadius; dx < visibleRadius; dx++) {
+                int x = player.getX() + dx, y = player.getY() + dy;
+
+                if (x >= 0 && x <= WIDTH &&
+                        y >= 0 && y <= HEIGHT &&
+                        dx * dx + dy * dy <= visibleRadius * visibleRadius){
+                    if (hasLineOfSight(player.getX(), player.getY(), x, y)){
+                        visible[y][x] = true;
+                        explored[y][x] = true;
+                    }
+                }
+            }
+        }
+    }
+
+    private boolean hasLineOfSight(int xFrom, int yFrom, int xTo, int yTo) {
+        int dx = Math.abs(xTo - xFrom);
+        int dy = Math.abs(yTo - yFrom);
+        int sx = xFrom < xTo ? 1 : -1;
+        int sy = yFrom < yTo ? 1 : -1;
+        int err = dx - dy;
+
+        while (true) {
+            // Если дошли до цели — видимость есть
+            if (xFrom == xTo && yFrom == yTo) return true;
+
+            // Если упёрлись в стену — видимости нет
+            if (map[yFrom][xFrom] == '#') return false;
+
+            int e2 = 2 * err;
+            if (e2 > -dy) { err -= dy; xFrom += sx; }
+            if (e2 < dx)  { err += dx; yFrom += sy; }
+        }
     }
 
     private void generateRooms() {
         Random random = new Random();
-        int COUNT_ROOMS = 5;
+        int COUNT_ROOMS = random.nextInt(3, 7);
 
         for (int i = 0; i < COUNT_ROOMS; i++) {
             rooms.add(new Room(
@@ -88,7 +143,6 @@ public class Game {
         addExit();
     }
 
-
     private void connectRooms() {
         for (int i = 0; i < rooms.size() - 1; i++) {
             int x1 = rooms.get(i).getCenterX(), y1 = rooms.get(i).getCenterY();
@@ -105,8 +159,6 @@ public class Game {
     }
 
     private void addWalls() {
-
-
         for (int y = 1; y < HEIGHT; y++) {
             for (int x = 1; x < WIDTH; x++) {
 
@@ -139,8 +191,6 @@ public class Game {
         int y = randomRoom.getCenterY();
         player.setX(x);
         player.setY(y);
-
-
     }
 
     private void addExit() {
@@ -156,28 +206,38 @@ public class Game {
     private void draw() throws IOException {
         for (int y = 0; y < HEIGHT; y++) {
             for (int x = 0; x < WIDTH; x++) {
-                if (player.getX() == x && player.getY() == y) {
-                    graphics.setForegroundColor(TextColor.ANSI.WHITE_BRIGHT);
-                    graphics.setCharacter(x, y, '@');
-                } else {
-                    char tile = map[y][x];
-                    switch (tile) {
-                        case '#':
-                            graphics.setForegroundColor(TextColor.ANSI.CYAN);
-                            graphics.setCharacter(x, y, '#');
-                            break;
 
-                        case '.':
-                            graphics.setForegroundColor(TextColor.ANSI.DEFAULT);
-                            graphics.setCharacter(x, y, '.');
-                            break;
+                if (!explored[y][x]) continue;
 
-                        case '>':
-                            graphics.setForegroundColor(TextColor.ANSI.YELLOW_BRIGHT);
-                            graphics.setCharacter(x, y, '>');
-                            break;
+                if (visible[y][x]){
+
+                    if (player.getX() == x && player.getY() == y) {
+                        graphics.setForegroundColor(TextColor.ANSI.WHITE_BRIGHT);
+                        graphics.setCharacter(x, y, '@');
+                    } else {
+                        char tile = map[y][x];
+                        switch (tile) {
+                            case '#':
+                                graphics.setForegroundColor(TextColor.ANSI.CYAN);
+                                graphics.setCharacter(x, y, '#');
+                                break;
+
+                            case '.':
+                                graphics.setForegroundColor(TextColor.ANSI.DEFAULT);
+                                graphics.setCharacter(x, y, '.');
+                                break;
+
+                            case '>':
+                                graphics.setForegroundColor(TextColor.ANSI.YELLOW_BRIGHT);
+                                graphics.setCharacter(x, y, '>');
+                                break;
+                        }
                     }
+                } else {
+                    graphics.setForegroundColor(TextColor.ANSI.BLACK_BRIGHT);
+                    graphics.setCharacter(x, y, map[y][x]);
                 }
+
             }
 
         }
@@ -198,15 +258,22 @@ public class Game {
 
             switch (input) {
                 case 'w':
+                case 'ц':
                     newY--;
                     break;
+
                 case 's':
+                case 'ы':
                     newY++;
                     break;
+
                 case 'a':
+                case 'ф':
                     newX--;
                     break;
+
                 case 'd':
+                case 'в':
                     newX++;
                     break;
             }
