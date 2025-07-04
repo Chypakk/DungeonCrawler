@@ -4,6 +4,19 @@ public class Enemy {
     private int x, y;
     private int health;
     private boolean alert;
+    private int attackStrength;
+
+    public boolean isDead() {
+        return health <= 0;
+    }
+
+    public int getAttackStrength() {
+        return attackStrength;
+    }
+
+    public void setAttackStrength(int attackStrength) {
+        this.attackStrength = attackStrength;
+    }
 
     public int getX() {
         return x;
@@ -35,5 +48,9 @@ public class Enemy {
 
     public void setAlert(boolean alert) {
         this.alert = alert;
+    }
+
+    public void takeDamage(int damage){
+        health -= damage;
     }
 }

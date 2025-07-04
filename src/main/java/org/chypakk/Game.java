@@ -53,9 +53,23 @@ public class Game {
             waitForPlayerInput(key);
 
             updateEnemies();
+
+            checkCombat();
         }
 
         screen.stopScreen();
+    }
+
+    private void checkCombat() {
+        for (Enemy enemy : enemies) {
+            int distanceX = Math.abs(enemy.getX() - player.getX()), distanceY = Math.abs(enemy.getY() - player.getY());
+            if (
+                    (distanceX == 1 && distanceY == 0) || (distanceX == 0 && distanceY == 1)
+            ) {
+                player.takeDamage(enemy.getAttackStrength());
+                System.out.println("Player get damage!");
+            }
+        }
     }
 
     private void generateLevel() {
@@ -65,6 +79,7 @@ public class Game {
         visible = new boolean[HEIGHT][WIDTH];
         explored = new boolean[HEIGHT][WIDTH];
         rooms = new ArrayList<>();
+        enemies = new ArrayList<>();
 
         for (int y = 0; y < HEIGHT; y++) {
             for (int x = 0; x < WIDTH; x++) {
@@ -105,14 +120,14 @@ public class Game {
         }
     }
 
-    private void updateEnemies(){
-        for (Enemy enemy : enemies){
+    private void updateEnemies() {
+        for (Enemy enemy : enemies) {
             wanderRandomly(enemy);
         }
     }
 
     private void wanderRandomly(Enemy enemy) {
-        int[][] directions = {{1,0}, {0,1}, {-1,0}, {0,-1}};
+        int[][] directions = {{1, 0}, {0, 1}, {-1, 0}, {0, -1}};
         List<int[]> possibleMoves = new ArrayList<>();
 
         for (int[] dir : directions) {
@@ -124,7 +139,7 @@ public class Game {
             }
         }
 
-        if (!possibleMoves.isEmpty()){
+        if (!possibleMoves.isEmpty()) {
             int[] move = possibleMoves.get(new Random().nextInt(possibleMoves.size()));
 
             enemy.setX(enemy.getX() + move[0]);
@@ -271,9 +286,10 @@ public class Game {
             } while (x == playerX && y == playerY);
 
             Enemy enemy = new Enemy();
-            enemy.setHealth(10);
+            enemy.setHealth(2);
             enemy.setX(x);
             enemy.setY(y);
+            enemy.setAttackStrength(1);
 
             enemies.add(enemy);
         }
@@ -374,8 +390,14 @@ public class Game {
             }
 
             if (map[newY][newX] != '#') {
-                player.setX(newX);
-                player.setY(newY);
+                for (Enemy enemy : enemies) {
+                    if (enemy.getX() == newX && enemy.getY() == newY) {
+                        enemy.takeDamage(player.getAttackStrength());
+                        System.out.println("Enemy take damage");
+                    }
+                }
+                enemies.removeAll(enemies.stream().filter(Enemy::isDead).toList());
+                player.move(newX, newY);
             }
 
             if (map[player.getY()][player.getX()] == '>') {

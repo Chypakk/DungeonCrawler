@@ -3,6 +3,11 @@ package org.chypakk;
 public class Player {
     private int x, y;
     private int health;
+    private int attackStrength;
+
+    public Player() {
+        attackStrength = 2;
+    }
 
     public int getHealth() {
         return health;
@@ -29,7 +34,19 @@ public class Player {
     }
 
     public void move(int x, int y) {
-        this.x += x;
-        this.y += y;
+        this.x = x;
+        this.y = y;
+    }
+
+    public void takeDamage(int damage){
+        health -= damage;
+    }
+
+    public int getAttackStrength(){
+        return attackStrength;
+    }
+
+    public void setAttackStrength(int attackStrength) {
+        this.attackStrength = attackStrength;
     }
 }
