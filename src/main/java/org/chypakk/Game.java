@@ -23,6 +23,7 @@ public class Game {
     private boolean[][] visible;
     private boolean[][] explored;
     private List<Room> rooms;
+    private List<Enemy> enemies;
 
     private final Screen screen;
     private final TextGraphics graphics;
@@ -31,6 +32,7 @@ public class Game {
 
     public Game() throws IOException {
         rooms = new ArrayList<>();
+        enemies = new ArrayList<>();
         screen = new TerminalScreen(new DefaultTerminalFactory().createTerminal());
 
         System.out.println("Screen size - " + screen.getTerminalSize().getRows() + ", " + screen.getTerminalSize().getColumns());
@@ -45,9 +47,12 @@ public class Game {
         while (true) {
             updateVisible();
             draw();
+
             KeyStroke key = screen.readInput();
             if (key.getKeyType() == KeyType.Escape) break;
             waitForPlayerInput(key);
+
+            updateEnemies();
         }
 
         screen.stopScreen();
@@ -71,12 +76,14 @@ public class Game {
 
         generateRooms();
         generatePlayer();
+        generateEnemies();
         updateVisible();
     }
 
+
     private void updateVisible() {
 
-        for (int y = Math.max(0, player.getY() - visibleRadius - 1); y < Math.min(HEIGHT, player.getY()  + visibleRadius + 1); y++) {
+        for (int y = Math.max(0, player.getY() - visibleRadius - 1); y < Math.min(HEIGHT, player.getY() + visibleRadius + 1); y++) {
             for (int x = Math.max(0, player.getX() - visibleRadius - 1); x < Math.min(WIDTH, player.getX() + visibleRadius + 1); x++) {
                 visible[y][x] = false;
             }
@@ -88,14 +95,58 @@ public class Game {
 
                 if (x >= 0 && x <= WIDTH &&
                         y >= 0 && y <= HEIGHT &&
-                        dx * dx + dy * dy <= visibleRadius * visibleRadius){
-                    if (hasLineOfSight(player.getX(), player.getY(), x, y)){
+                        dx * dx + dy * dy <= visibleRadius * visibleRadius) {
+                    if (hasLineOfSight(player.getX(), player.getY(), x, y)) {
                         visible[y][x] = true;
                         explored[y][x] = true;
                     }
                 }
             }
         }
+    }
+
+    private void updateEnemies(){
+        for (Enemy enemy : enemies){
+            wanderRandomly(enemy);
+        }
+    }
+
+    private void wanderRandomly(Enemy enemy) {
+        int[][] directions = {{1,0}, {0,1}, {-1,0}, {0,-1}};
+        List<int[]> possibleMoves = new ArrayList<>();
+
+        for (int[] dir : directions) {
+            int nearX = enemy.getX() + dir[0];
+            int nearY = enemy.getY() + dir[1];
+
+            if (isValidPosition(nearX, nearY)) {
+                possibleMoves.add(dir);
+            }
+        }
+
+        if (!possibleMoves.isEmpty()){
+            int[] move = possibleMoves.get(new Random().nextInt(possibleMoves.size()));
+
+            enemy.setX(enemy.getX() + move[0]);
+            enemy.setY(enemy.getY() + move[1]);
+        }
+    }
+
+    private boolean isValidPosition(int x, int y) {
+        return x >= 0 && x < WIDTH &&
+                y >= 0 && y < HEIGHT &&
+                map[y][x] != '#' &&
+                !isEnemyAt(x, y) &&
+                !(player.getX() == x && player.getY() == y);
+    }
+
+    private boolean isEnemyAt(int x, int y) {
+        for (Enemy e : enemies) {
+            if (e.getX() == x && e.getY() == y) {
+                return true;
+            }
+        }
+        return false;
     }
 
     private boolean hasLineOfSight(int xFrom, int yFrom, int xTo, int yTo) {
@@ -113,9 +164,17 @@ public class Game {
             if (map[yFrom][xFrom] == '#') return false;
 
             int e2 = 2 * err;
-            if (e2 > -dy) { err -= dy; xFrom += sx; }
-            if (e2 < dx)  { err += dx; yFrom += sy; }
+            if (e2 > -dy) {
+                err -= dy;
+                xFrom += sx;
+            }
+            if (e2 < dx) {
+                err += dx;
+                yFrom += sy;
+            }
         }
+
+
     }
 
     private void generateRooms() {
@@ -191,6 +250,33 @@ public class Game {
         int y = randomRoom.getCenterY();
         player.setX(x);
         player.setY(y);
+        player.setHealth(20);
+    }
+
+    private void generateEnemies() {
+        Random random = new Random();
+        int enemiesCount = rooms.size() - 2;
+        if (enemiesCount <= 0) return;
+
+        int x = 0, y = 0, playerX = 0, playerY = 0;
+        playerX = player.getX();
+        playerY = player.getY();
+
+        for (int i = 0; i < enemiesCount; i++) {
+            Room randomRoom = rooms.get(random.nextInt(0, rooms.size()));
+            do {
+                x = random.nextInt(randomRoom.x + 1, randomRoom.x + randomRoom.width - 1);
+                y = random.nextInt(randomRoom.y + 1, randomRoom.y + randomRoom.height - 1);
+
+            } while (x == playerX && y == playerY);
+
+            Enemy enemy = new Enemy();
+            enemy.setHealth(10);
+            enemy.setX(x);
+            enemy.setY(y);
+
+            enemies.add(enemy);
+        }
     }
 
     private void addExit() {
@@ -209,7 +295,7 @@ public class Game {
 
                 if (!explored[y][x]) continue;
 
-                if (visible[y][x]){
+                if (visible[y][x]) {
 
                     if (player.getX() == x && player.getY() == y) {
                         graphics.setForegroundColor(TextColor.ANSI.WHITE_BRIGHT);
@@ -242,9 +328,18 @@ public class Game {
 
         }
 
+        for (Enemy enemy : enemies) {
+            // Рисуем только видимых врагов
+            if (visible[enemy.getY()][enemy.getX()]) {
+                graphics.setForegroundColor(TextColor.ANSI.RED);
+                graphics.setCharacter(enemy.getX(), enemy.getY(), 'E');
+            }
+        }
+
         graphics.setForegroundColor(TextColor.ANSI.WHITE);
-        graphics.putString(1, screen.getTerminalSize().getRows() - 1, "wasd - ходить i - инвентарь");
+        graphics.putString(1, screen.getTerminalSize().getRows() - 1, "i - инвентарь");
         graphics.putString(1, 0, "уровень - " + levelRoom);
+        graphics.putString(1, 1, "HP - " + player.getHealth());
 
         screen.refresh();
     }

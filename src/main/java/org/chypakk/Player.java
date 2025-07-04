@@ -2,6 +2,15 @@ package org.chypakk;
 
 public class Player {
     private int x, y;
+    private int health;
+
+    public int getHealth() {
+        return health;
+    }
+
+    public void setHealth(int health) {
+        this.health = health;
+    }
 
     public int getX() {
         return x;
