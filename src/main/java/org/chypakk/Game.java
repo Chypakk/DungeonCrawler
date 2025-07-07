@@ -52,9 +52,9 @@ public class Game {
             if (key.getKeyType() == KeyType.Escape) break;
             waitForPlayerInput(key);
 
-            updateEnemies();
-
             checkCombat();
+
+            updateEnemies();
         }
 
         screen.stopScreen();
@@ -122,7 +122,28 @@ public class Game {
 
     private void updateEnemies() {
         for (Enemy enemy : enemies) {
-            wanderRandomly(enemy);
+            if (hasLineOfSight(enemy.getX(), enemy.getY(), player.getX(), player.getY())) {
+                enemy.setAlert(true);
+            }
+
+            if (enemy.isAlert()) {
+                moveToPlayer(enemy);
+            } else {
+                wanderRandomly(enemy);
+            }
+        }
+    }
+
+    private void moveToPlayer(Enemy enemy) {
+        int dx = Integer.compare(player.getX(), enemy.getX());
+        int dy = Integer.compare(player.getY(), enemy.getY());
+
+        if (dx != 0 && isValidPosition(enemy.getX() + dx, enemy.getY())){
+            enemy.setX(enemy.getX() + dx);
+            enemy.setY(enemy.getY());
+        } else if (dy != 0 && isValidPosition(enemy.getX(), enemy.getY() + dy)){
+            enemy.setX(enemy.getX());
+            enemy.setY(enemy.getY() + dy);
         }
     }
 
