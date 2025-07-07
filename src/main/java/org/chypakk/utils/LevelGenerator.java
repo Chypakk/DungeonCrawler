@@ -1,0 +1,140 @@
+package org.chypakk.utils;
+
+import org.chypakk.Enemy;
+import org.chypakk.GameMap;
+import org.chypakk.Player;
+import org.chypakk.Room;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Random;
+
+public class LevelGenerator {
+    private final GameMap map;
+    private final Random random;
+    private final List<Room> rooms;
+
+    public LevelGenerator(GameMap gameMap) {
+        this.map = gameMap;
+        this.random = new Random();
+        this.rooms = new ArrayList<>();
+    }
+
+    public void generate() {
+        generateRooms();
+    }
+
+    private void generateRooms() {
+        int COUNT_ROOMS = random.nextInt(3, 7);
+
+        for (int i = 0; i < COUNT_ROOMS; i++) {
+            rooms.add(new Room(
+                    random.nextInt(1, map.getWidth() - 10),
+                    random.nextInt(1, map.getHeight() - 8),
+                    random.nextInt(4, 10),
+                    random.nextInt(3, 8)
+            ));
+        }
+
+        for (var room : rooms) {
+            for (int y = room.getY(); y < room.getY() + room.getHeight(); y++) {
+                for (int x = room.getX(); x < room.getX() + room.getWidth(); x++) {
+                    map.setTile(x, y, '.');
+                }
+            }
+        }
+        connectRooms();
+        addWalls();
+        addExit();
+    }
+
+    private void connectRooms() {
+        for (int i = 0; i < rooms.size() - 1; i++) {
+            int x1 = rooms.get(i).getCenterX(), y1 = rooms.get(i).getCenterY();
+            int x2 = rooms.get(i + 1).getCenterX(), y2 = rooms.get(i + 1).getCenterY();
+
+            for (int x = Math.min(x1, x2); x <= Math.max(x1, x2); x++) {
+                if (map.getTile(x, y1) == ' ') map.setTile(x, y1, '.');
+            }
+
+            for (int y = Math.min(y1, y2); y <= Math.max(y1, y2); y++) {
+                if (map.getTile(x2, y) == ' ') map.setTile(x2, y, '.');
+            }
+        }
+    }
+
+    private void addWalls() {
+        for (int y = 1; y < map.getHeight(); y++) {
+            for (int x = 1; x < map.getWidth(); x++) {
+
+                if (map.getTile(x, y) == '.') {
+                    try {
+                        for (int neighY = -1; neighY <= 1; neighY++) {
+                            for (int neighX = -1; neighX <= 1; neighX++) {
+
+                                if (map.getTile(x + neighX, y + neighY) == ' ') {
+                                    map.setTile(x + neighX, y + neighY, '#');
+                                }
+
+                            }
+                        }
+                    } catch (ArrayIndexOutOfBoundsException e) {
+                        System.out.println("Что-то не так");
+                    }
+
+                }
+            }
+        }
+
+    }
+
+    public void generateEnemies(List<Enemy> enemies, Player player) {
+
+        int enemiesCount = rooms.size() - 2;
+        if (enemiesCount <= 0) return;
+
+        int x = 0, y = 0, playerX = 0, playerY = 0;
+        playerX = player.getX();
+        playerY = player.getY();
+
+        for (int i = 0; i < enemiesCount; i++) {
+            Room randomRoom = rooms.get(random.nextInt(0, rooms.size()));
+            do {
+                x = random.nextInt(randomRoom.getX() + 1, randomRoom.getX() + randomRoom.getWidth() - 1);
+                y = random.nextInt(randomRoom.getY() + 1, randomRoom.getY() + randomRoom.getHeight() - 1);
+
+            } while (x == playerX && y == playerY);
+
+            Enemy enemy = new Enemy();
+            enemy.setHealth(2);
+            enemy.setX(x);
+            enemy.setY(y);
+            enemy.setAttackStrength(1);
+
+            enemies.add(enemy);
+        }
+    }
+
+    public Player generatePlayer() {
+        Random random = new Random();
+        Room randomRoom = rooms.get(random.nextInt(0, rooms.size()));
+        Player player = new Player();
+        int x = randomRoom.getCenterX();
+        int y = randomRoom.getCenterY();
+        player.setX(x);
+        player.setY(y);
+        player.setHealth(20);
+
+        return player;
+    }
+
+    private void addExit() {
+        Random random = new Random();
+        Room randomRoom = rooms.get(random.nextInt(0, rooms.size()));
+
+        int randX = random.nextInt(randomRoom.getX() + 1, randomRoom.getX() + randomRoom.getWidth());
+        int randY = random.nextInt(randomRoom.getY() + 1, randomRoom.getY() + randomRoom.getHeight());
+
+        map.setTile(randX, randY, '>');
+    }
+}
