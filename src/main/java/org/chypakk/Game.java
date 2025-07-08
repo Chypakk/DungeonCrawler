@@ -7,6 +7,8 @@ import com.googlecode.lanterna.input.KeyType;
 import com.googlecode.lanterna.screen.Screen;
 import com.googlecode.lanterna.screen.TerminalScreen;
 import com.googlecode.lanterna.terminal.DefaultTerminalFactory;
+import org.chypakk.utils.EnemyAI;
+import org.chypakk.utils.FieldOfView;
 import org.chypakk.utils.LevelGenerator;
 
 import java.io.IOException;
@@ -20,21 +22,15 @@ public class Game {
     private int levelRoom = 1;
     private int visibleRadius = 4;
 
-    private char[][] map;
-    private boolean[][] visible;
-    private boolean[][] explored;
-    private List<Room> rooms;
+    private GameMap gameMap;
+    private Player player;
     private List<Enemy> enemies;
 
     private final Screen screen;
     private final TextGraphics graphics;
 
-    private GameMap gameMap;
-
-    private Player player;
-
     public Game() throws IOException {
-        rooms = new ArrayList<>();
+
         enemies = new ArrayList<>();
         screen = new TerminalScreen(new DefaultTerminalFactory().createTerminal());
 
@@ -48,7 +44,7 @@ public class Game {
         screen.startScreen();
 
         while (true) {
-            updateVisible();
+            updatePlayerVisible();
             draw();
 
             KeyStroke key = screen.readInput();
@@ -86,167 +82,18 @@ public class Game {
 
         screen.clear();
 
-        updateVisible();
+        updatePlayerVisible();
     }
 
-
-    private void updateVisible() {
-
+    private void updatePlayerVisible() {
         gameMap.clearVisible();
-        calculate(gameMap, player, visibleRadius);
-
-//        for (int y = Math.max(0, player.getY() - visibleRadius - 1); y < Math.min(HEIGHT, player.getY() + visibleRadius + 1); y++) {
-//            for (int x = Math.max(0, player.getX() - visibleRadius - 1); x < Math.min(WIDTH, player.getX() + visibleRadius + 1); x++) {
-//                visible[y][x] = false;
-//            }
-//        }
-//
-//        for (int dy = -visibleRadius; dy < visibleRadius; dy++) {
-//            for (int dx = -visibleRadius; dx < visibleRadius; dx++) {
-//                int x = player.getX() + dx, y = player.getY() + dy;
-//
-//                if (x >= 0 && x <= WIDTH &&
-//                        y >= 0 && y <= HEIGHT &&
-//                        dx * dx + dy * dy <= visibleRadius * visibleRadius) {
-//                    if (hasLineOfSight(player.getX(), player.getY(), x, y)) {
-//                        visible[y][x] = true;
-//                        explored[y][x] = true;
-//                    }
-//                }
-//            }
-//        }
-    }
-
-    private void calculate(GameMap map, Player player, int radius) {
-        for (int dy = -radius; dy <= radius; dy++) {
-            for (int dx = -radius; dx <= radius; dx++) {
-                int x = player.getX() + dx;
-                int y = player.getY() + dy;
-
-                if (dx * dx + dy * dy <= radius * radius &&
-                        map.isInBounds(x, y) &&
-                        hasLineOfSight(map, player.getX(), player.getY(), x, y)) {
-                    map.setVisible(x, y, true);
-                }
-            }
-        }
-    }
-
-    private boolean hasLineOfSight(GameMap map, int xFrom, int yFrom, int xTo, int yTo) {
-        int dx = Math.abs(xTo - xFrom);
-        int dy = Math.abs(yTo - yFrom);
-        int sx = xFrom < xTo ? 1 : -1;
-        int sy = yFrom < yTo ? 1 : -1;
-        int err = dx - dy;
-
-        while (xFrom != xTo || yFrom != yTo) {
-            if (map.getTile(xFrom, yFrom) == '#') return false;
-
-            int e2 = 2 * err;
-            if (e2 > -dy) {
-                err -= dy;
-                xFrom += sx;
-            }
-            if (e2 < dx) {
-                err += dx;
-                yFrom += sy;
-            }
-        }
-        return true;
+        FieldOfView.calculatePlayerVisible(gameMap, player, visibleRadius);
     }
 
     private void updateEnemies() {
-        for (Enemy enemy : enemies) {
-            if (hasLineOfSight(gameMap, enemy.getX(), enemy.getY(), player.getX(), player.getY())) {
-                enemy.setAlert(true);
-            }
-
-            if (enemy.isAlert()) {
-                moveToPlayer(enemy);
-            } else {
-                wanderRandomly(enemy);
-            }
-        }
+        EnemyAI.updateEnemies(enemies, player, gameMap);
     }
 
-    private void moveToPlayer(Enemy enemy) {
-        int dx = Integer.compare(player.getX(), enemy.getX());
-        int dy = Integer.compare(player.getY(), enemy.getY());
-
-        if (dx != 0 && isValidPosition(enemy.getX() + dx, enemy.getY())){
-            enemy.setX(enemy.getX() + dx);
-            enemy.setY(enemy.getY());
-        } else if (dy != 0 && isValidPosition(enemy.getX(), enemy.getY() + dy)){
-            enemy.setX(enemy.getX());
-            enemy.setY(enemy.getY() + dy);
-        }
-    }
-
-    private void wanderRandomly(Enemy enemy) {
-        int[][] directions = {{1, 0}, {0, 1}, {-1, 0}, {0, -1}};
-        List<int[]> possibleMoves = new ArrayList<>();
-
-        for (int[] dir : directions) {
-            int nearX = enemy.getX() + dir[0];
-            int nearY = enemy.getY() + dir[1];
-
-            if (isValidPosition(nearX, nearY)) {
-                possibleMoves.add(dir);
-            }
-        }
-
-        if (!possibleMoves.isEmpty()) {
-            int[] move = possibleMoves.get(new Random().nextInt(possibleMoves.size()));
-
-            enemy.setX(enemy.getX() + move[0]);
-            enemy.setY(enemy.getY() + move[1]);
-        }
-    }
-
-    private boolean isValidPosition(int x, int y) {
-        return x >= 0 && x < WIDTH &&
-                y >= 0 && y < HEIGHT &&
-                gameMap.getTile(x, y) != '#' &&
-                !isEnemyAt(x, y) &&
-                !(player.getX() == x && player.getY() == y);
-    }
-
-    private boolean isEnemyAt(int x, int y) {
-        for (Enemy e : enemies) {
-            if (e.getX() == x && e.getY() == y) {
-                return true;
-            }
-        }
-        return false;
-    }
-
-    private boolean hasLineOfSight(int xFrom, int yFrom, int xTo, int yTo) {
-        int dx = Math.abs(xTo - xFrom);
-        int dy = Math.abs(yTo - yFrom);
-        int sx = xFrom < xTo ? 1 : -1;
-        int sy = yFrom < yTo ? 1 : -1;
-        int err = dx - dy;
-
-        while (true) {
-            // Если дошли до цели — видимость есть
-            if (xFrom == xTo && yFrom == yTo) return true;
-
-            // Если упёрлись в стену — видимости нет
-            if (map[yFrom][xFrom] == '#') return false;
-
-            int e2 = 2 * err;
-            if (e2 > -dy) {
-                err -= dy;
-                xFrom += sx;
-            }
-            if (e2 < dx) {
-                err += dx;
-                yFrom += sy;
-            }
-        }
-
-
-    }
 
     private void draw() throws IOException {
         for (int y = 0; y < HEIGHT; y++) {
