@@ -1,8 +1,8 @@
 package org.chypakk.utils;
 
-import org.chypakk.Enemy;
+import org.chypakk.model.Enemy;
 import org.chypakk.GameMap;
-import org.chypakk.Player;
+import org.chypakk.model.Player;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -12,9 +12,7 @@ public class EnemyAI {
     public static void updateEnemies(List<Enemy> enemies, Player player, GameMap map) {
 
         for (Enemy enemy : enemies) {
-            if (FieldOfView.hasLineOfSight(map, enemy.getX(), enemy.getY(), player.getX(), player.getY())) {
-                enemy.setAlert(true);
-            }
+            enemy.setAlert(FieldOfView.hasLineOfSight(map, enemy.getX(), enemy.getY(), player.getX(), player.getY()));
 
             if (enemy.isAlert()) {
                 moveToPlayer(enemy, enemies, player, map);

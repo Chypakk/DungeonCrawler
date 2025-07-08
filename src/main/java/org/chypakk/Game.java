@@ -1,12 +1,13 @@
 package org.chypakk;
 
-import com.googlecode.lanterna.TextColor;
 import com.googlecode.lanterna.graphics.TextGraphics;
 import com.googlecode.lanterna.input.KeyStroke;
 import com.googlecode.lanterna.input.KeyType;
 import com.googlecode.lanterna.screen.Screen;
 import com.googlecode.lanterna.screen.TerminalScreen;
 import com.googlecode.lanterna.terminal.DefaultTerminalFactory;
+import org.chypakk.model.Enemy;
+import org.chypakk.model.Player;
 import org.chypakk.utils.EnemyAI;
 import org.chypakk.utils.FieldOfView;
 import org.chypakk.utils.LevelGenerator;
@@ -40,16 +41,16 @@ public class Game {
 
         renderer = new Render(screen, graphics, WIDTH, HEIGHT);
 
-        generateLevel();
+        generateLevel(null);
     }
 
     public void start() throws IOException {
         screen.startScreen();
 
         while (true) {
+
             updatePlayerVisible();
             renderer.render(gameMap, player, enemies, levelDungeon);
-//            draw();
 
             KeyStroke key = screen.readInput();
             if (key.getKeyType() == KeyType.Escape) break;
@@ -75,14 +76,17 @@ public class Game {
         }
     }
 
-    private void generateLevel() {
+    private void generateLevel(Player player) {
         gameMap = new GameMap(WIDTH, HEIGHT);
         enemies = new ArrayList<>();
         LevelGenerator generator = new LevelGenerator(gameMap);
 
         generator.generate();
-        player = generator.generatePlayer();
-        generator.generateEnemies(enemies, player);
+
+        if (player == null) this.player = generator.generatePlayer();
+        else generator.placePlayer(player);
+
+        generator.generateEnemies(enemies, this.player);
 
         screen.clear();
 
@@ -96,62 +100,6 @@ public class Game {
 
     private void updateEnemies() {
         EnemyAI.updateEnemies(enemies, player, gameMap);
-    }
-
-
-    private void draw() throws IOException {
-        for (int y = 0; y < HEIGHT; y++) {
-            for (int x = 0; x < WIDTH; x++) {
-
-                if (!gameMap.isExplored(x, y)) continue;
-
-                if (gameMap.isVisible(x, y)) {
-
-                    if (player.getX() == x && player.getY() == y) {
-                        graphics.setForegroundColor(TextColor.ANSI.WHITE_BRIGHT);
-                        graphics.setCharacter(x, y, '@');
-                    } else {
-                        char tile = gameMap.getTile(x, y);
-                        switch (tile) {
-                            case '#':
-                                graphics.setForegroundColor(TextColor.ANSI.CYAN);
-                                graphics.setCharacter(x, y, '#');
-                                break;
-
-                            case '.':
-                                graphics.setForegroundColor(TextColor.ANSI.DEFAULT);
-                                graphics.setCharacter(x, y, '.');
-                                break;
-
-                            case '>':
-                                graphics.setForegroundColor(TextColor.ANSI.YELLOW_BRIGHT);
-                                graphics.setCharacter(x, y, '>');
-                                break;
-                        }
-                    }
-                } else {
-                    graphics.setForegroundColor(TextColor.ANSI.BLACK_BRIGHT);
-                    graphics.setCharacter(x, y, gameMap.getTile(x, y));
-                }
-
-            }
-
-        }
-
-        for (Enemy enemy : enemies) {
-            // Рисуем только видимых врагов
-            if (gameMap.isVisible(enemy.getX(), enemy.getY())) {
-                graphics.setForegroundColor(TextColor.ANSI.RED);
-                graphics.setCharacter(enemy.getX(), enemy.getY(), 'E');
-            }
-        }
-
-        graphics.setForegroundColor(TextColor.ANSI.WHITE);
-        graphics.putString(1, screen.getTerminalSize().getRows() - 1, "i - инвентарь");
-        graphics.putString(1, 0, "уровень - " + levelDungeon);
-        graphics.putString(1, 1, "HP - " + player.getHealth());
-
-        screen.refresh();
     }
 
     private void waitForPlayerInput(KeyStroke key) {
@@ -200,7 +148,7 @@ public class Game {
 
             if (gameMap.getTile(player.getX(), player.getY()) == '>') {
                 levelDungeon++;
-                generateLevel();
+                generateLevel(player);
             }
         }
     }

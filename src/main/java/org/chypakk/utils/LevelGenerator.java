@@ -1,9 +1,9 @@
 package org.chypakk.utils;
 
-import org.chypakk.Enemy;
+import org.chypakk.model.Enemy;
 import org.chypakk.GameMap;
-import org.chypakk.Player;
-import org.chypakk.Room;
+import org.chypakk.model.Player;
+import org.chypakk.model.Room;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -138,5 +138,13 @@ public class LevelGenerator {
         int randY = random.nextInt(randomRoom.getY() + 1, randomRoom.getY() + randomRoom.getHeight());
 
         map.setTile(randX, randY, '>');
+    }
+
+    public void placePlayer(Player player) {
+        Room randomRoom = rooms.get(new Random().nextInt( rooms.size()));
+        int x = randomRoom.getCenterX();
+        int y = randomRoom.getCenterY();
+        player.setX(x);
+        player.setY(y);
     }
 }

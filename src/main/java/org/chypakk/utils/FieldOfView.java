@@ -1,7 +1,7 @@
 package org.chypakk.utils;
 
 import org.chypakk.GameMap;
-import org.chypakk.Player;
+import org.chypakk.model.Player;
 
 public class FieldOfView {
     public static void calculatePlayerVisible(GameMap map, Player player, int radius) {

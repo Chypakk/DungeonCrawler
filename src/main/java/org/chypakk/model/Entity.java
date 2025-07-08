@@ -1,21 +1,9 @@
-package org.chypakk;
+package org.chypakk.model;
 
-public class Player {
+public abstract class Entity {
     private int x, y;
     private int health;
     private int attackStrength;
-
-    public Player() {
-        attackStrength = 2;
-    }
-
-    public int getHealth() {
-        return health;
-    }
-
-    public void setHealth(int health) {
-        this.health = health;
-    }
 
     public int getX() {
         return x;
@@ -33,16 +21,28 @@ public class Player {
         this.y = y;
     }
 
-    public void move(int x, int y) {
+    public void move(int x, int y){
         this.x = x;
         this.y = y;
     }
 
-    public void takeDamage(int damage){
+    public int getHealth() {
+        return health;
+    }
+
+    public void setHealth(int health) {
+        this.health = health;
+    }
+
+    public void takeDamage(int damage) {
         health -= damage;
     }
 
-    public int getAttackStrength(){
+    public boolean isDead() {
+        return health <= 0;
+    }
+
+    public int getAttackStrength() {
         return attackStrength;
     }
 

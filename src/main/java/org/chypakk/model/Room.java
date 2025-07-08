@@ -1,4 +1,4 @@
-package org.chypakk;
+package org.chypakk.model;
 
 public class Room {
     int x, y, width, height;
