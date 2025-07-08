@@ -9,7 +9,7 @@ import java.util.List;
 import java.util.Random;
 
 public class EnemyAI {
-    public static void updateEnemies(List<Enemy> enemies, Player player, GameMap map){
+    public static void updateEnemies(List<Enemy> enemies, Player player, GameMap map) {
 
         for (Enemy enemy : enemies) {
             if (FieldOfView.hasLineOfSight(map, enemy.getX(), enemy.getY(), player.getX(), player.getY())) {
@@ -17,7 +17,7 @@ public class EnemyAI {
             }
 
             if (enemy.isAlert()) {
-                moveToPlayer(enemy, player, map);
+                moveToPlayer(enemy, enemies, player, map);
             } else {
                 wanderRandomly(enemy, enemies, player, map);
             }
@@ -25,17 +25,28 @@ public class EnemyAI {
     }
 
 
-    private static void moveToPlayer(Enemy enemy, Player player, GameMap map) {
+    private static void moveToPlayer(Enemy enemy, List<Enemy> enemies, Player player, GameMap map) {
         int dx = Integer.compare(player.getX(), enemy.getX());
         int dy = Integer.compare(player.getY(), enemy.getY());
 
-        if (dx != 0 && map.isWalkable(enemy.getX() + dx, enemy.getY())){
+        if (Math.abs(player.getX() - enemy.getX()) <= 1 && Math.abs(player.getY() - enemy.getY()) <= 1) {
+            if (Math.abs(player.getX() - enemy.getX()) == 1 && Math.abs(player.getY() - enemy.getY()) == 1) {
+                if (new Random().nextInt() < 0.5) {
+                    if (map.isWalkable(enemy.getX(), enemy.getY() + dy)) enemy.setX(enemy.getX() + dx);
+                } else {
+                    if (map.isWalkable(enemy.getX() + dx, enemy.getY())) enemy.setY(enemy.getY() + dy);
+                }
+            }
+            return;
+        }
+
+        if (dx != 0 && map.isWalkable(enemy.getX() + dx, enemy.getY())) {
             enemy.setX(enemy.getX() + dx);
-            enemy.setY(enemy.getY());
-        } else if (dy != 0 && map.isWalkable(enemy.getX(), enemy.getY() + dy)){
-            enemy.setX(enemy.getX());
+        } else if (dy != 0 && map.isWalkable(enemy.getX(), enemy.getY() + dy)) {
             enemy.setY(enemy.getY() + dy);
         }
+
+
     }
 
     private static void wanderRandomly(Enemy enemy, List<Enemy> enemies, Player player, GameMap map) {
@@ -48,7 +59,7 @@ public class EnemyAI {
 
             if (map.isWalkable(nearX, nearY) &&
                     isNotEnemyAt(enemies, nearX, nearY) &&
-                    !(player.getX() == nearX && player.getY() == nearY)) {
+                    player.getX() != nearX && player.getY() != nearY) {
                 possibleMoves.add(dir);
             }
         }
@@ -69,4 +80,10 @@ public class EnemyAI {
         }
         return true;
     }
+
+//    private boolean isValidPosition(int x, int y) {
+//        return map.isWalkable(x, y) &&
+//                !isEnemyAt(x, y) &&
+//                !(player.getX() == x && player.getY() == y);
+//    }
 }

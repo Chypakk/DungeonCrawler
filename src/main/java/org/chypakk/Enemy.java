@@ -53,4 +53,9 @@ public class Enemy {
     public void takeDamage(int damage){
         health -= damage;
     }
+
+    public void move(int x, int y){
+        this.x = x;
+        this.y = y;
+    }
 }

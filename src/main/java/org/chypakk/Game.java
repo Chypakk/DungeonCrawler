@@ -10,16 +10,16 @@ import com.googlecode.lanterna.terminal.DefaultTerminalFactory;
 import org.chypakk.utils.EnemyAI;
 import org.chypakk.utils.FieldOfView;
 import org.chypakk.utils.LevelGenerator;
+import org.chypakk.utils.Render;
 
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Random;
 
 public class Game {
     private static final int WIDTH = 80;
     private static final int HEIGHT = 24;
-    private int levelRoom = 1;
+    private int levelDungeon = 1;
     private int visibleRadius = 4;
 
     private GameMap gameMap;
@@ -28,6 +28,7 @@ public class Game {
 
     private final Screen screen;
     private final TextGraphics graphics;
+    private final Render renderer;
 
     public Game() throws IOException {
 
@@ -37,6 +38,8 @@ public class Game {
         System.out.println("Screen size - " + screen.getTerminalSize().getRows() + ", " + screen.getTerminalSize().getColumns());
         graphics = screen.newTextGraphics();
 
+        renderer = new Render(screen, graphics, WIDTH, HEIGHT);
+
         generateLevel();
     }
 
@@ -45,7 +48,8 @@ public class Game {
 
         while (true) {
             updatePlayerVisible();
-            draw();
+            renderer.render(gameMap, player, enemies, levelDungeon);
+//            draw();
 
             KeyStroke key = screen.readInput();
             if (key.getKeyType() == KeyType.Escape) break;
@@ -127,7 +131,7 @@ public class Game {
                     }
                 } else {
                     graphics.setForegroundColor(TextColor.ANSI.BLACK_BRIGHT);
-                    graphics.setCharacter(x, y, gameMap.getTile(x,y));
+                    graphics.setCharacter(x, y, gameMap.getTile(x, y));
                 }
 
             }
@@ -144,7 +148,7 @@ public class Game {
 
         graphics.setForegroundColor(TextColor.ANSI.WHITE);
         graphics.putString(1, screen.getTerminalSize().getRows() - 1, "i - инвентарь");
-        graphics.putString(1, 0, "уровень - " + levelRoom);
+        graphics.putString(1, 0, "уровень - " + levelDungeon);
         graphics.putString(1, 1, "HP - " + player.getHealth());
 
         screen.refresh();
@@ -177,6 +181,10 @@ public class Game {
                 case 'в':
                     newX++;
                     break;
+
+                case 'z':
+                case 'я':
+                    return;
             }
 
             if (gameMap.getTile(newX, newY) != '#') {
@@ -186,12 +194,12 @@ public class Game {
                         System.out.println("Enemy take damage");
                     }
                 }
-                enemies.removeAll(enemies.stream().filter(Enemy::isDead).toList());
+                enemies.removeIf(Enemy::isDead);
                 player.move(newX, newY);
             }
 
             if (gameMap.getTile(player.getX(), player.getY()) == '>') {
-                levelRoom++;
+                levelDungeon++;
                 generateLevel();
             }
         }

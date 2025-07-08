@@ -93,6 +93,8 @@ public class LevelGenerator {
         int enemiesCount = rooms.size() - 2;
         if (enemiesCount <= 0) return;
 
+        System.out.println("Enemies count - " + enemiesCount);
+
         int x = 0, y = 0, playerX = 0, playerY = 0;
         playerX = player.getX();
         playerY = player.getY();
