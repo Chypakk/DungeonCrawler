@@ -3,9 +3,9 @@ package org.chypakk.utils;
 import com.googlecode.lanterna.TextColor;
 import com.googlecode.lanterna.graphics.TextGraphics;
 import com.googlecode.lanterna.screen.Screen;
-import org.chypakk.model.Enemy;
+import org.chypakk.model.actors.Enemy;
 import org.chypakk.GameMap;
-import org.chypakk.model.Player;
+import org.chypakk.model.actors.Player;
 
 import java.io.IOException;
 import java.util.List;

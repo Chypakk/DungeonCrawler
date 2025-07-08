@@ -1,8 +1,8 @@
 package org.chypakk.utils;
 
-import org.chypakk.model.Enemy;
+import org.chypakk.model.actors.Enemy;
 import org.chypakk.GameMap;
-import org.chypakk.model.Player;
+import org.chypakk.model.actors.Player;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -12,7 +12,7 @@ public class EnemyAI {
     public static void updateEnemies(List<Enemy> enemies, Player player, GameMap map) {
 
         for (Enemy enemy : enemies) {
-            enemy.setAlert(FieldOfView.hasLineOfSight(map, enemy.getX(), enemy.getY(), player.getX(), player.getY()));
+            enemy.setAlert(FieldOfView.calculateEnemyVisible(map, enemy, player));
 
             if (enemy.isAlert()) {
                 moveToPlayer(enemy, enemies, player, map);
@@ -29,12 +29,13 @@ public class EnemyAI {
 
         if (Math.abs(player.getX() - enemy.getX()) <= 1 && Math.abs(player.getY() - enemy.getY()) <= 1) {
             if (Math.abs(player.getX() - enemy.getX()) == 1 && Math.abs(player.getY() - enemy.getY()) == 1) {
+                int newX = enemy.getX() + dx, newY = enemy.getY() + dy;
                 if (new Random().nextInt() < 0.5) {
-                    if (map.isWalkable(enemy.getX() + dx, enemy.getY())) {
+                    if (map.isWalkable(newX, enemy.getY()) && isNotEnemyAt(enemies, newX, enemy.getY())) {
                         enemy.setX(enemy.getX() + dx);
                     }
                 } else {
-                    if (map.isWalkable(enemy.getX(), enemy.getY() + dy)) {
+                    if (map.isWalkable(enemy.getX(), newY) && isNotEnemyAt(enemies, enemy.getX(), newY)) {
                         enemy.setY(enemy.getY() + dy);
                     }
                 }
@@ -47,8 +48,6 @@ public class EnemyAI {
         } else if (dy != 0 && map.isWalkable(enemy.getX(), enemy.getY() + dy)) {
             enemy.setY(enemy.getY() + dy);
         }
-
-
     }
 
     private static void wanderRandomly(Enemy enemy, List<Enemy> enemies, Player player, GameMap map) {
@@ -61,7 +60,7 @@ public class EnemyAI {
 
             if (map.isWalkable(nearX, nearY) &&
                     isNotEnemyAt(enemies, nearX, nearY) &&
-                    player.getX() != nearX && player.getY() != nearY) {
+                    (player.getX() != nearX && player.getY() != nearY)) {
                 possibleMoves.add(dir);
             }
         }
@@ -83,9 +82,4 @@ public class EnemyAI {
         return true;
     }
 
-//    private boolean isValidPosition(int x, int y) {
-//        return map.isWalkable(x, y) &&
-//                !isEnemyAt(x, y) &&
-//                !(player.getX() == x && player.getY() == y);
-//    }
 }

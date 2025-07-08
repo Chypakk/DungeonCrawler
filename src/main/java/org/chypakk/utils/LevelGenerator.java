@@ -1,9 +1,9 @@
 package org.chypakk.utils;
 
-import org.chypakk.model.Enemy;
+import org.chypakk.model.actors.Enemy;
 import org.chypakk.GameMap;
-import org.chypakk.model.Goblin;
-import org.chypakk.model.Player;
+import org.chypakk.model.actors.Goblin;
+import org.chypakk.model.actors.Player;
 import org.chypakk.model.Room;
 
 import java.util.ArrayList;

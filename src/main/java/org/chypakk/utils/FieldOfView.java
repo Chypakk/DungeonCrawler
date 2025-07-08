@@ -1,7 +1,8 @@
 package org.chypakk.utils;
 
 import org.chypakk.GameMap;
-import org.chypakk.model.Player;
+import org.chypakk.model.actors.Enemy;
+import org.chypakk.model.actors.Player;
 
 public class FieldOfView {
     public static void calculatePlayerVisible(GameMap map, Player player, int radius) {
@@ -19,7 +20,22 @@ public class FieldOfView {
         }
     }
 
-    public static boolean hasLineOfSight(GameMap map, int xFrom, int yFrom, int xTo, int yTo) {
+    public static boolean calculateEnemyVisible(GameMap map, Enemy enemy, Player player){
+        int radius = enemy.getVisibleRadius();
+        int dx = player.getX() - enemy.getX();
+        int dy = player.getY() - enemy.getY();
+
+        int distant = dx * dx + dy * dy;
+        if (distant > radius * radius) {
+            return false;
+        }
+
+        return hasLineOfSight(map, enemy.getX(), enemy.getY(), player.getX(), player.getY());
+
+
+    }
+
+    private static boolean hasLineOfSight(GameMap map, int xFrom, int yFrom, int xTo, int yTo) {
         int dx = Math.abs(xTo - xFrom);
         int dy = Math.abs(yTo - yFrom);
         int sx = xFrom < xTo ? 1 : -1;

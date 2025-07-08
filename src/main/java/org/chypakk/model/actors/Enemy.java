@@ -1,6 +1,6 @@
-package org.chypakk.model;
+package org.chypakk.model.actors;
 
-public class Enemy extends Entity{
+public class Enemy extends Actor {
 
     private boolean alert;
 

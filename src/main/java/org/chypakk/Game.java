@@ -1,13 +1,12 @@
 package org.chypakk;
 
-import com.googlecode.lanterna.graphics.TextGraphics;
 import com.googlecode.lanterna.input.KeyStroke;
 import com.googlecode.lanterna.input.KeyType;
 import com.googlecode.lanterna.screen.Screen;
 import com.googlecode.lanterna.screen.TerminalScreen;
 import com.googlecode.lanterna.terminal.DefaultTerminalFactory;
-import org.chypakk.model.Enemy;
-import org.chypakk.model.Player;
+import org.chypakk.model.actors.Enemy;
+import org.chypakk.model.actors.Player;
 import org.chypakk.utils.EnemyAI;
 import org.chypakk.utils.FieldOfView;
 import org.chypakk.utils.LevelGenerator;

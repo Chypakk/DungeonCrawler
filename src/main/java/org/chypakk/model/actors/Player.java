@@ -1,8 +1,8 @@
-package org.chypakk.model;
+package org.chypakk.model.actors;
 
 import com.googlecode.lanterna.TextColor;
 
-public class Player extends Entity {
+public class Player extends Actor {
 
     public Player() {
         setAttackStrength(2);

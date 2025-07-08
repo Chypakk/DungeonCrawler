@@ -1,4 +1,4 @@
-package org.chypakk.model;
+package org.chypakk.model.actors;
 
 import com.googlecode.lanterna.TextColor;
 

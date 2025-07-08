@@ -4,11 +4,7 @@ import com.googlecode.lanterna.TextColor;
 
 public abstract class Entity {
     private int x, y;
-    private int health;
-    private int attackStrength;
-    private int visibleRadius;
     private char symbol;
-
     private TextColor color;
 
     public TextColor getColor() {
@@ -17,14 +13,6 @@ public abstract class Entity {
 
     public void setColor(TextColor color) {
         this.color = color;
-    }
-
-    public int getVisibleRadius() {
-        return visibleRadius;
-    }
-
-    protected void setVisibleRadius(int visibleRadius) {
-        this.visibleRadius = visibleRadius;
     }
 
     public char getSymbol() {
@@ -56,27 +44,4 @@ public abstract class Entity {
         this.y = y;
     }
 
-    public int getHealth() {
-        return health;
-    }
-
-    public void setHealth(int health) {
-        this.health = health;
-    }
-
-    public void takeDamage(int damage) {
-        health -= damage;
-    }
-
-    public boolean isDead() {
-        return health <= 0;
-    }
-
-    public int getAttackStrength() {
-        return attackStrength;
-    }
-
-    public void setAttackStrength(int attackStrength) {
-        this.attackStrength = attackStrength;
-    }
 }
