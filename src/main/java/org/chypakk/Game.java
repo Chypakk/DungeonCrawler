@@ -139,7 +139,16 @@ public class Game {
                     }
                 }
                 enemies.removeIf(Enemy::isDead);
-                player.move(newX, newY);
+                boolean canMove = true;
+                for (Enemy enemy : enemies) {
+                    if (enemy.getX() == newX && enemy.getY() == newY) {
+                        canMove = false;
+                        break;
+                    }
+                }
+                if (canMove) {
+                    player.move(newX, newY);
+                }
             }
 
             if (gameMap.getTile(player.getX(), player.getY()) == '>') {
