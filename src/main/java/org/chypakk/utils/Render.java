@@ -38,19 +38,19 @@ public class Render {
             }
         }
 
-        graphics.setForegroundColor(TextColor.ANSI.WHITE_BRIGHT);
-        graphics.setCharacter(player.getX(), player.getY(), '@');
+        graphics.setForegroundColor(player.getColor());
+        graphics.setCharacter(player.getX(), player.getY(), player.getSymbol());
 
         for (Enemy enemy : enemies) {
             // Рисуем только видимых врагов
             if (map.isVisible(enemy.getX(), enemy.getY())) {
-                graphics.setForegroundColor(TextColor.ANSI.RED);
-                graphics.setCharacter(enemy.getX(), enemy.getY(), 'E');
+                graphics.setForegroundColor(enemy.getColor());
+                graphics.setCharacter(enemy.getX(), enemy.getY(), enemy.getSymbol());
             }
         }
 
         graphics.setForegroundColor(TextColor.ANSI.WHITE);
-        graphics.putString(1, screen.getTerminalSize().getRows() - 1, "i - инвентарь");
+        graphics.putString(1, screen.getTerminalSize().getRows() - 1, "i - инвентарь, z - ждать");
         graphics.putString(1, 0, "уровень - " + levelDungeon);
         graphics.putString(1, 1, "HP - " + player.getHealth());
 

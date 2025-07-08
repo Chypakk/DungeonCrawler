@@ -21,25 +21,22 @@ public class Game {
     private static final int WIDTH = 80;
     private static final int HEIGHT = 24;
     private int levelDungeon = 1;
-    private int visibleRadius = 4;
+
 
     private GameMap gameMap;
     private Player player;
     private List<Enemy> enemies;
 
     private final Screen screen;
-    private final TextGraphics graphics;
     private final Render renderer;
 
     public Game() throws IOException {
 
         enemies = new ArrayList<>();
         screen = new TerminalScreen(new DefaultTerminalFactory().createTerminal());
+        renderer = new Render(screen, screen.newTextGraphics(), WIDTH, HEIGHT);
 
         System.out.println("Screen size - " + screen.getTerminalSize().getRows() + ", " + screen.getTerminalSize().getColumns());
-        graphics = screen.newTextGraphics();
-
-        renderer = new Render(screen, graphics, WIDTH, HEIGHT);
 
         generateLevel(null);
     }
@@ -95,7 +92,7 @@ public class Game {
 
     private void updatePlayerVisible() {
         gameMap.clearVisible();
-        FieldOfView.calculatePlayerVisible(gameMap, player, visibleRadius);
+        FieldOfView.calculatePlayerVisible(gameMap, player, player.getVisibleRadius());
     }
 
     private void updateEnemies() {

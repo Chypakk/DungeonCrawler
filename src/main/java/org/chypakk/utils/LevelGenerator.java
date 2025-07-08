@@ -2,6 +2,7 @@ package org.chypakk.utils;
 
 import org.chypakk.model.Enemy;
 import org.chypakk.GameMap;
+import org.chypakk.model.Goblin;
 import org.chypakk.model.Player;
 import org.chypakk.model.Room;
 
@@ -107,11 +108,9 @@ public class LevelGenerator {
 
             } while (x == playerX && y == playerY);
 
-            Enemy enemy = new Enemy();
-            enemy.setHealth(2);
+            Enemy enemy = new Goblin();
             enemy.setX(x);
             enemy.setY(y);
-            enemy.setAttackStrength(1);
 
             enemies.add(enemy);
         }
@@ -146,5 +145,11 @@ public class LevelGenerator {
         int y = randomRoom.getCenterY();
         player.setX(x);
         player.setY(y);
+    }
+
+    private Enemy getRandomEnemy(){
+        switch (new Random().nextInt(2)){
+            default: return new Goblin();
+        }
     }
 }

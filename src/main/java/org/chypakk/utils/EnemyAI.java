@@ -30,9 +30,13 @@ public class EnemyAI {
         if (Math.abs(player.getX() - enemy.getX()) <= 1 && Math.abs(player.getY() - enemy.getY()) <= 1) {
             if (Math.abs(player.getX() - enemy.getX()) == 1 && Math.abs(player.getY() - enemy.getY()) == 1) {
                 if (new Random().nextInt() < 0.5) {
-                    if (map.isWalkable(enemy.getX(), enemy.getY() + dy)) enemy.setX(enemy.getX() + dx);
+                    if (map.isWalkable(enemy.getX() + dx, enemy.getY())) {
+                        enemy.setX(enemy.getX() + dx);
+                    }
                 } else {
-                    if (map.isWalkable(enemy.getX() + dx, enemy.getY())) enemy.setY(enemy.getY() + dy);
+                    if (map.isWalkable(enemy.getX(), enemy.getY() + dy)) {
+                        enemy.setY(enemy.getY() + dy);
+                    }
                 }
             }
             return;
