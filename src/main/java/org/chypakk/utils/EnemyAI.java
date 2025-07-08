@@ -31,11 +31,11 @@ public class EnemyAI {
             if (Math.abs(player.getX() - enemy.getX()) == 1 && Math.abs(player.getY() - enemy.getY()) == 1) {
                 int newX = enemy.getX() + dx, newY = enemy.getY() + dy;
                 if (new Random().nextInt() < 0.5) {
-                    if (map.isWalkable(newX, enemy.getY()) && isNotEnemyAt(enemies, newX, enemy.getY())) {
+                    if (map.isWalkable(newX, enemy.getY()) && !isEnemyAt(enemies, newX, enemy.getY())) {
                         enemy.setX(enemy.getX() + dx);
                     }
                 } else {
-                    if (map.isWalkable(enemy.getX(), newY) && isNotEnemyAt(enemies, enemy.getX(), newY)) {
+                    if (map.isWalkable(enemy.getX(), newY) && !isEnemyAt(enemies, enemy.getX(), newY)) {
                         enemy.setY(enemy.getY() + dy);
                     }
                 }
@@ -43,9 +43,9 @@ public class EnemyAI {
             return;
         }
 
-        if (dx != 0 && map.isWalkable(enemy.getX() + dx, enemy.getY())) {
+        if (dx != 0 && map.isWalkable(enemy.getX() + dx, enemy.getY()) && !isEnemyAt(enemies, enemy.getX() + dx, enemy.getY())) {
             enemy.setX(enemy.getX() + dx);
-        } else if (dy != 0 && map.isWalkable(enemy.getX(), enemy.getY() + dy)) {
+        } else if (dy != 0 && map.isWalkable(enemy.getX(), enemy.getY() + dy) && !isEnemyAt(enemies, enemy.getX(), enemy.getY() + dy)) {
             enemy.setY(enemy.getY() + dy);
         }
     }
@@ -59,7 +59,7 @@ public class EnemyAI {
             int nearY = enemy.getY() + dir[1];
 
             if (map.isWalkable(nearX, nearY) &&
-                    isNotEnemyAt(enemies, nearX, nearY) &&
+                    !isEnemyAt(enemies, nearX, nearY) &&
                     (player.getX() != nearX && player.getY() != nearY)) {
                 possibleMoves.add(dir);
             }
@@ -73,13 +73,13 @@ public class EnemyAI {
         }
     }
 
-    private static boolean isNotEnemyAt(List<Enemy> enemies, int x, int y) {
+    private static boolean isEnemyAt(List<Enemy> enemies, int x, int y) {
         for (Enemy e : enemies) {
             if (e.getX() == x && e.getY() == y) {
-                return false;
+                return true;
             }
         }
-        return true;
+        return false;
     }
 
 }
