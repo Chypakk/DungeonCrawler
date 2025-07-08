@@ -6,6 +6,8 @@ import org.chypakk.model.actors.Goblin;
 import org.chypakk.model.actors.Ork;
 import org.chypakk.model.actors.Player;
 import org.chypakk.model.Room;
+import org.chypakk.model.items.HealthPotion;
+import org.chypakk.model.items.Item;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -125,7 +127,6 @@ public class LevelGenerator {
         int y = randomRoom.getCenterY();
         player.setX(x);
         player.setY(y);
-        player.setHealth(20);
 
         return player;
     }
@@ -146,6 +147,27 @@ public class LevelGenerator {
         int y = randomRoom.getCenterY();
         player.setX(x);
         player.setY(y);
+    }
+
+    public void generateItem(GameMap map, List<Item> items){
+        Random random = new Random();
+        int itemCount = random.nextInt(rooms.size() - 1);
+
+        System.out.println("Items count - " + itemCount);
+
+        for (int i = 0; i < itemCount; i++) {
+            Room randomRoom = rooms.get(new Random().nextInt( rooms.size()));
+            int x = random.nextInt(randomRoom.getX() + 1, randomRoom.getX() + randomRoom.getWidth() - 1);
+            int y = random.nextInt(randomRoom.getY() + 1, randomRoom.getY() + randomRoom.getHeight() - 1);
+
+            if (map.getTile(x, y) == '.'){
+                Item item = new HealthPotion();
+                item.setX(x);
+                item.setY(y);
+                items.add(item);
+            }
+        }
+
     }
 
     private Enemy getRandomEnemy(){

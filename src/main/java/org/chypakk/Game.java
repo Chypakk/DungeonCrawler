@@ -7,10 +7,8 @@ import com.googlecode.lanterna.screen.TerminalScreen;
 import com.googlecode.lanterna.terminal.DefaultTerminalFactory;
 import org.chypakk.model.actors.Enemy;
 import org.chypakk.model.actors.Player;
-import org.chypakk.utils.EnemyAI;
-import org.chypakk.utils.FieldOfView;
-import org.chypakk.utils.LevelGenerator;
-import org.chypakk.utils.Render;
+import org.chypakk.model.items.Item;
+import org.chypakk.utils.*;
 
 import java.io.IOException;
 import java.util.ArrayList;
@@ -25,6 +23,7 @@ public class Game {
     private GameMap gameMap;
     private Player player;
     private List<Enemy> enemies;
+    private List<Item> items;
 
     private final Screen screen;
     private final Render renderer;
@@ -46,15 +45,17 @@ public class Game {
         while (true) {
 
             updatePlayerVisible();
-            renderer.render(gameMap, player, enemies, levelDungeon);
+            renderer.render(gameMap, player, enemies, items, levelDungeon);
 
             KeyStroke key = screen.readInput();
             if (key.getKeyType() == KeyType.Escape) break;
             waitForPlayerInput(key);
 
-            checkCombat();
+            if (renderer.getCurrentMode() == RenderMode.GAME) {
+                checkCombat();
+                updateEnemies();
+            }
 
-            updateEnemies();
         }
 
         screen.stopScreen();
@@ -75,6 +76,8 @@ public class Game {
     private void generateLevel(Player player) {
         gameMap = new GameMap(WIDTH, HEIGHT);
         enemies = new ArrayList<>();
+        items = new ArrayList<>();
+
         LevelGenerator generator = new LevelGenerator(gameMap);
 
         generator.generate();
@@ -83,6 +86,7 @@ public class Game {
         else generator.placePlayer(player);
 
         generator.generateEnemies(enemies, this.player);
+        generator.generateItem(gameMap, items);
 
         screen.clear();
 
@@ -98,11 +102,17 @@ public class Game {
         EnemyAI.updateEnemies(enemies, player, gameMap);
     }
 
-    private void waitForPlayerInput(KeyStroke key) {
+    private void waitForPlayerInput(KeyStroke key) throws IOException {
         if (key == null) return;
         Character input = key.getCharacter();
 
         if (input != null) {
+
+            if (renderer.getCurrentMode() == RenderMode.INVENTORY) {
+                handleInventoryInput(key);
+                return;
+            }
+
             int newX = player.getX(), newY = player.getY();
 
             switch (input) {
@@ -126,6 +136,12 @@ public class Game {
                     newX++;
                     break;
 
+                case 'i':
+                case 'ш':
+                    renderer.setInventoryMode();
+                    return;
+
+
                 case 'z':
                 case 'я':
                     return;
@@ -146,9 +162,23 @@ public class Game {
                         break;
                     }
                 }
+
+                Item item = findItemAt(newX, newY);
+                if (item != null) {
+                    player.addToInventory(item);
+                    gameMap.setTile(newX, newY, '.');
+                    items.remove(item);
+                    System.out.println("Подобран: " + item.getName());
+                }
+
                 if (canMove) {
                     player.move(newX, newY);
                 }
+            }
+
+            if (input >= '1' && input <= '9') {
+                int index = Character.getNumericValue(input) - 1;
+                player.useItem(index);
             }
 
             if (gameMap.getTile(player.getX(), player.getY()) == '>') {
@@ -156,5 +186,30 @@ public class Game {
                 generateLevel(player);
             }
         }
+    }
+
+    private void handleInventoryInput(KeyStroke key) throws IOException {
+        if (key.getKeyType() == KeyType.Escape || key.getCharacter() == 'i' || key.getCharacter() == 'ш') {
+            renderer.setGameMode();
+            return;
+        }
+
+        if (key.getCharacter() != null) {
+            char input = key.getCharacter();
+            if (input >= '1' && input <= '9') {
+                int index = Character.getNumericValue(input) - 1;
+                if (index < player.getInventory().size()) {
+                    player.useItem(index);
+                    renderer.renderInventory(player); // Обновляем отображение
+                }
+            }
+        }
+    }
+
+    private Item findItemAt(int newX, int newY) {
+        for (Item item : items) {
+            if (item.getX() == newX && item.getY() == newY) return item;
+        }
+        return null;
     }
 }
