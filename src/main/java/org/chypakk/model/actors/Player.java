@@ -9,8 +9,12 @@ import java.util.List;
 
 public class Player extends Actor {
 
-    private List<Item> inventory = new ArrayList<>();
-    private int maxHealth;
+    private final List<Item> inventory = new ArrayList<>();
+
+
+    private int inventoryPage;
+    private int selectedItemIndex;
+    private static final int ITEMS_PER_PAGE = 5;
 
     public Player() {
         setAttackStrength(2);
@@ -18,11 +22,14 @@ public class Player extends Actor {
         setSymbol('@');
         setColor(TextColor.ANSI.WHITE_BRIGHT);
         setHealth(20);
-        maxHealth = 20;
+        setMaxHealth(20);
+
+        inventoryPage = 0;
+        selectedItemIndex = 0;
     }
 
     public void heal(int power) {
-        setHealth(Math.min(getHealth() + power, maxHealth));
+        setHealth(Math.min(getHealth() + power, getMaxHealth()));
     }
 
     public void addToInventory(Item item) {
@@ -37,11 +44,47 @@ public class Player extends Actor {
         return Collections.unmodifiableList(inventory);
     }
 
-    public void useItem(int index) {
-        if (index >= 0 && index < inventory.size()) {
-            Item item = inventory.get(index);
+    public void useItem(Item item) {
             item.use(this);
-            inventory.remove(index);
+            inventory.remove(selectedItemIndex);
+    }
+
+    public int getInventoryPage() {
+        return inventoryPage;
+    }
+
+    public void setInventoryPage(int page) {
+        this.inventoryPage = page;
+    }
+
+    public int getSelectedItemIndex() {
+        return selectedItemIndex;
+    }
+
+    public void setSelectedItemIndex(int index) {
+        this.selectedItemIndex = index;
+    }
+
+    public int getItemsPerPage() {
+        return ITEMS_PER_PAGE;
+    }
+
+    public int getTotalPages() {
+        return (int) Math.ceil((double) inventory.size() / ITEMS_PER_PAGE);
+    }
+
+    public List<Item> getPageItems() {
+        int start = inventoryPage * ITEMS_PER_PAGE;
+        int end = Math.min(start + ITEMS_PER_PAGE, inventory.size());
+        return inventory.subList(start, end);
+    }
+
+    public Item getSelectedItem() {
+        List<Item> pageItems = getPageItems();
+        if (pageItems.isEmpty()) return null;
+        if (selectedItemIndex >= pageItems.size()) {
+            selectedItemIndex = pageItems.size() - 1;
         }
+        return pageItems.get(selectedItemIndex);
     }
 }

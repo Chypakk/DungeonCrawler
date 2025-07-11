@@ -1,15 +1,20 @@
 package org.chypakk;
 
+import com.googlecode.lanterna.TerminalSize;
 import com.googlecode.lanterna.input.KeyStroke;
 import com.googlecode.lanterna.input.KeyType;
 import com.googlecode.lanterna.screen.Screen;
 import com.googlecode.lanterna.screen.TerminalScreen;
 import com.googlecode.lanterna.terminal.DefaultTerminalFactory;
+import com.googlecode.lanterna.terminal.Terminal;
+import com.googlecode.lanterna.terminal.swing.AWTTerminalFontConfiguration;
+import com.googlecode.lanterna.terminal.swing.SwingTerminalFontConfiguration;
 import org.chypakk.model.actors.Enemy;
 import org.chypakk.model.actors.Player;
 import org.chypakk.model.items.Item;
 import org.chypakk.utils.*;
 
+import java.awt.*;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
@@ -31,7 +36,14 @@ public class Game {
     public Game() throws IOException {
 
         enemies = new ArrayList<>();
-        screen = new TerminalScreen(new DefaultTerminalFactory().createTerminal());
+        screen = new TerminalScreen(new DefaultTerminalFactory()
+                .setInitialTerminalSize(new TerminalSize(WIDTH, HEIGHT))
+                .setForceAWTOverSwing(true)
+                .setTerminalEmulatorFontConfiguration(
+                        SwingTerminalFontConfiguration.newInstance(new Font("Consolas", Font.PLAIN, 14))
+                )
+                .createTerminal());
+        screen.setCursorPosition(null);
         renderer = new Render(screen, screen.newTextGraphics(), WIDTH, HEIGHT);
 
         System.out.println("Screen size - " + screen.getTerminalSize().getRows() + ", " + screen.getTerminalSize().getColumns());
@@ -147,15 +159,17 @@ public class Game {
                     return;
             }
 
+            boolean canMove = true;
             if (gameMap.getTile(newX, newY) != '#') {
                 for (Enemy enemy : enemies) {
                     if (enemy.getX() == newX && enemy.getY() == newY) {
                         enemy.takeDamage(player.getAttackStrength());
                         System.out.println("Enemy take damage");
+                        canMove = false;
+                        break;
                     }
                 }
                 enemies.removeIf(Enemy::isDead);
-                boolean canMove = true;
                 for (Enemy enemy : enemies) {
                     if (enemy.getX() == newX && enemy.getY() == newY) {
                         canMove = false;
@@ -176,11 +190,6 @@ public class Game {
                 }
             }
 
-            if (input >= '1' && input <= '9') {
-                int index = Character.getNumericValue(input) - 1;
-                player.useItem(index);
-            }
-
             if (gameMap.getTile(player.getX(), player.getY()) == '>') {
                 levelDungeon++;
                 generateLevel(player);
@@ -189,20 +198,60 @@ public class Game {
     }
 
     private void handleInventoryInput(KeyStroke key) throws IOException {
-        if (key.getKeyType() == KeyType.Escape || key.getCharacter() == 'i' || key.getCharacter() == 'ш') {
+        if (key.getCharacter() == 'i' || key.getCharacter() == 'ш') {
             renderer.setGameMode();
             return;
         }
 
         if (key.getCharacter() != null) {
+
             char input = key.getCharacter();
-            if (input >= '1' && input <= '9') {
-                int index = Character.getNumericValue(input) - 1;
-                if (index < player.getInventory().size()) {
-                    player.useItem(index);
-                    renderer.renderInventory(player); // Обновляем отображение
-                }
+            switch (input) {
+                case 'w':
+                case 'ц':
+                    if (player.getSelectedItemIndex() > 0) {
+                        player.setSelectedItemIndex(player.getSelectedItemIndex() - 1);
+                    }
+                    break;
+
+                case 's':
+                case 'ы':
+                    if (player.getSelectedItemIndex() < player.getPageItems().size() - 1) {
+                        player.setSelectedItemIndex(player.getSelectedItemIndex() + 1);
+                    }
+                    break;
+
+                case 'a':
+                case 'ф':
+                    if (player.getInventoryPage() > 0) {
+                        player.setInventoryPage(player.getInventoryPage() - 1);
+                        player.setSelectedItemIndex(0);
+                    }
+                    break;
+
+                case 'd':
+                case 'в':
+                    if (player.getInventoryPage() < player.getTotalPages() - 1) {
+                        player.setInventoryPage(player.getInventoryPage() + 1);
+                        player.setSelectedItemIndex(0);
+                    }
+                    break;
+
+                case 'e':
+                case 'у':
+                    Item selectedItem = player.getSelectedItem();
+                    if (selectedItem != null) {
+                        player.useItem(selectedItem);
+                    }
+
+                    if (player.getPageItems().isEmpty() && player.getInventoryPage() > 0) {
+                        player.setInventoryPage(player.getInventoryPage() - 1);
+                    }
+                    player.setSelectedItemIndex(Math.min(player.getSelectedItemIndex(), player.getPageItems().size() - 1));
+
+                    break;
             }
+            renderer.renderInventory(player);
         }
     }
 

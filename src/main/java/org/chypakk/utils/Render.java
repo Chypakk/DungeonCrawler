@@ -27,7 +27,7 @@ public class Render {
     }
 
     public void render(GameMap map, Player player, List<Enemy> enemies, List<Item> items, int levelDungeon) throws IOException {
-        if (currentMode == RenderMode.GAME){
+        if (currentMode == RenderMode.GAME) {
             renderGame(map, player, enemies, items, levelDungeon);
         } else {
             renderInventory(player);
@@ -83,14 +83,42 @@ public class Render {
         screen.clear();
 
         graphics.setForegroundColor(TextColor.ANSI.WHITE);
-        graphics.putString(1, 1, "Инвентарь:");
 
-        List<Item> inventory = player.getInventory();
-        for (int i = 0; i < inventory.size(); i++) {
-            Item item = inventory.get(i);
-            graphics.setForegroundColor(item.getColor());
-            graphics.putString(3, 3 + i, (i+1) + ": " + item.getSymbol() + " " + item.getName());
+
+        StringBuilder title = new StringBuilder("Инвентарь:");
+        int totalPages = player.getTotalPages();
+        if (totalPages > 1) {
+            title.append("[Страница \"");
+            title.append(player.getInventoryPage() + 1);
+            title.append("\" из \"");
+            title.append(totalPages);
+            title.append("\"]");
         }
+        graphics.putString(1, 1, title.toString());
+
+        List<Item> pageItems = player.getPageItems();
+
+        for (int i = 0; i < pageItems.size(); i++) {
+            Item item = pageItems.get(i);
+
+            TextColor bg = TextColor.ANSI.BLACK;
+            TextColor fg = TextColor.ANSI.WHITE;
+            String prefix = "  ";
+
+            if (i == player.getSelectedItemIndex()) {
+                bg = TextColor.ANSI.WHITE;
+                fg = TextColor.ANSI.BLACK;
+                prefix = "> ";
+            }
+
+            graphics.setBackgroundColor(bg);
+            graphics.setForegroundColor(fg);
+            graphics.putString(3, 3 + i, prefix + item.getSymbol() + " " + item.getName());
+
+            graphics.setBackgroundColor(TextColor.ANSI.BLACK);
+        }
+        renderStatusPlayer(player);
+        graphics.putString(1, 1, "");
 
         screen.refresh();
     }
@@ -107,6 +135,11 @@ public class Render {
         } else {
             return TextColor.ANSI.BLACK_BRIGHT;
         }
+    }
+
+    private void renderStatusPlayer(Player player){
+        graphics.setForegroundColor(TextColor.ANSI.WHITE);
+        graphics.putString(width / 2 + 10, 1, "HP - " + player.getHealth() + "/" + player.getMaxHealth());
     }
 
     public void setGameMode() {

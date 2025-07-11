@@ -4,6 +4,7 @@ import org.chypakk.model.Entity;
 
 public abstract class Actor extends Entity {
     private int health;
+    private int maxHealth;
     private int attackStrength;
     private int visibleRadius;
 
@@ -13,6 +14,14 @@ public abstract class Actor extends Entity {
 
     public void setHealth(int health) {
         this.health = health;
+    }
+
+    public int getMaxHealth() {
+        return maxHealth;
+    }
+
+    public void setMaxHealth(int maxHealth) {
+        this.maxHealth = maxHealth;
     }
 
     public int getAttackStrength() {
