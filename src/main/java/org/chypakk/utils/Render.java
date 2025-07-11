@@ -74,7 +74,7 @@ public class Render {
         graphics.setForegroundColor(TextColor.ANSI.WHITE);
         graphics.putString(1, screen.getTerminalSize().getRows() - 1, "i - инвентарь, z - ждать");
         graphics.putString(1, 0, "уровень - " + levelDungeon);
-        graphics.putString(1, 1, "HP - " + player.getHealth());
+        graphics.putString(1, 1, "HP - " + player.getHealth() + "/" + player.getMaxHealth());
 
         screen.refresh();
     }
@@ -83,7 +83,6 @@ public class Render {
         screen.clear();
 
         graphics.setForegroundColor(TextColor.ANSI.WHITE);
-
 
         StringBuilder title = new StringBuilder("Инвентарь:");
         int totalPages = player.getTotalPages();
@@ -115,12 +114,23 @@ public class Render {
             graphics.setForegroundColor(fg);
             graphics.putString(3, 3 + i, prefix + item.getSymbol() + " " + item.getName());
 
-            graphics.setBackgroundColor(TextColor.ANSI.BLACK);
         }
+
+        renderDescriptionItem(player);
         renderStatusPlayer(player);
+
         graphics.putString(1, 1, "");
 
         screen.refresh();
+    }
+
+    private void renderDescriptionItem(Player player) {
+        if (player.getSelectedItem() != null){
+            graphics.setBackgroundColor(TextColor.ANSI.BLACK);
+            graphics.setForegroundColor(TextColor.ANSI.WHITE);
+            graphics.putString(3, height / 2 + 8, player.getSelectedItem().getDescription());
+        }
+        graphics.setBackgroundColor(TextColor.ANSI.BLACK);
     }
 
     private TextColor getTileColor(char tile, boolean isVisible) {
@@ -140,6 +150,7 @@ public class Render {
     private void renderStatusPlayer(Player player){
         graphics.setForegroundColor(TextColor.ANSI.WHITE);
         graphics.putString(width / 2 + 10, 1, "HP - " + player.getHealth() + "/" + player.getMaxHealth());
+        graphics.setBackgroundColor(TextColor.ANSI.BLACK);
     }
 
     public void setGameMode() {

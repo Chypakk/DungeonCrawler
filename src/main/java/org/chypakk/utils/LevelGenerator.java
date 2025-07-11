@@ -33,8 +33,8 @@ public class LevelGenerator {
 
         for (int i = 0; i < COUNT_ROOMS; i++) {
             rooms.add(new Room(
-                    random.nextInt(1, map.getWidth() - 10),
-                    random.nextInt(1, map.getHeight() - 8),
+                    random.nextInt(2, map.getWidth() - 11),
+                    random.nextInt(2, map.getHeight() - 9),
                     random.nextInt(4, 10),
                     random.nextInt(3, 8)
             ));
@@ -92,6 +92,16 @@ public class LevelGenerator {
 
     }
 
+    private void addExit() {
+        Random random = new Random();
+        Room randomRoom = rooms.get(random.nextInt(0, rooms.size()));
+
+        int randX = random.nextInt(randomRoom.getX() + 1, randomRoom.getX() + randomRoom.getWidth());
+        int randY = random.nextInt(randomRoom.getY() + 1, randomRoom.getY() + randomRoom.getHeight());
+
+        map.setTile(randX, randY, '>');
+    }
+
     public void generateEnemies(List<Enemy> enemies, Player player) {
 
         int enemiesCount = rooms.size() - 2;
@@ -99,17 +109,18 @@ public class LevelGenerator {
 
         System.out.println("Enemies count - " + enemiesCount);
 
-        int x , y , playerX , playerY ;
+        int x, y, playerX, playerY;
         playerX = player.getX();
         playerY = player.getY();
 
         for (int i = 0; i < enemiesCount; i++) {
-            Room randomRoom = rooms.get(random.nextInt(0, rooms.size()));
+
             do {
+                Room randomRoom = rooms.get(random.nextInt(0, rooms.size()));
                 x = random.nextInt(randomRoom.getX() + 1, randomRoom.getX() + randomRoom.getWidth() - 1);
                 y = random.nextInt(randomRoom.getY() + 1, randomRoom.getY() + randomRoom.getHeight() - 1);
 
-            } while (x == playerX && y == playerY);
+            } while (x == playerX && y == playerY && map.getTile(x, y) != '.');
 
             Enemy enemy = getRandomEnemy();
             enemy.setX(x);
@@ -121,56 +132,56 @@ public class LevelGenerator {
 
     public Player generatePlayer() {
         Random random = new Random();
-        Room randomRoom = rooms.get(random.nextInt(0, rooms.size()));
+
         Player player = new Player();
-        int x = randomRoom.getCenterX();
-        int y = randomRoom.getCenterY();
+        int x, y;
+        do {
+            Room randomRoom = rooms.get(random.nextInt(0, rooms.size()));
+            x = randomRoom.getCenterX();
+            y = randomRoom.getCenterY();
+        } while (map.getTile(x, y) != '.');
+
         player.setX(x);
         player.setY(y);
 
         return player;
     }
 
-    private void addExit() {
-        Random random = new Random();
-        Room randomRoom = rooms.get(random.nextInt(0, rooms.size()));
-
-        int randX = random.nextInt(randomRoom.getX() + 1, randomRoom.getX() + randomRoom.getWidth());
-        int randY = random.nextInt(randomRoom.getY() + 1, randomRoom.getY() + randomRoom.getHeight());
-
-        map.setTile(randX, randY, '>');
-    }
-
     public void placePlayer(Player player) {
-        Room randomRoom = rooms.get(new Random().nextInt( rooms.size()));
-        int x = randomRoom.getCenterX();
-        int y = randomRoom.getCenterY();
+
+        int x, y;
+        do {
+            Room randomRoom = rooms.get(new Random().nextInt(rooms.size()));
+            x = randomRoom.getCenterX();
+            y = randomRoom.getCenterY();
+        } while (map.getTile(x, y) != '.');
+
         player.setX(x);
         player.setY(y);
     }
 
-    public void generateItem(GameMap map, List<Item> items){
+    public void generateItem(GameMap map, List<Item> items) {
         Random random = new Random();
         int itemCount = random.nextInt(rooms.size() - 1);
 
         System.out.println("Items count - " + itemCount);
 
         for (int i = 0; i < itemCount; i++) {
-            Room randomRoom = rooms.get(new Random().nextInt( rooms.size()));
-            int x = random.nextInt(randomRoom.getX() + 1, randomRoom.getX() + randomRoom.getWidth() - 1);
-            int y = random.nextInt(randomRoom.getY() + 1, randomRoom.getY() + randomRoom.getHeight() - 1);
+            int x, y;
+            do {
+                Room randomRoom = rooms.get(new Random().nextInt(rooms.size()));
+                x = random.nextInt(randomRoom.getX() + 1, randomRoom.getX() + randomRoom.getWidth() - 1);
+                y = random.nextInt(randomRoom.getY() + 1, randomRoom.getY() + randomRoom.getHeight() - 1);
+            } while (map.getTile(x, y) != '.');
 
-            if (map.getTile(x, y) == '.'){
-                Item item = new HealthPotion();
-                item.setX(x);
-                item.setY(y);
-                items.add(item);
-            }
+            Item item = new HealthPotion();
+            item.setX(x);
+            item.setY(y);
+            items.add(item);
         }
-
     }
 
-    private Enemy getRandomEnemy(){
+    private Enemy getRandomEnemy() {
         return switch (new Random().nextInt(2)) {
             case 1 -> new Ork();
             default -> new Goblin();

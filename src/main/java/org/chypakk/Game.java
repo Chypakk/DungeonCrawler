@@ -93,12 +93,12 @@ public class Game {
         LevelGenerator generator = new LevelGenerator(gameMap);
 
         generator.generate();
+        generator.generateItem(gameMap, items);
 
         if (player == null) this.player = generator.generatePlayer();
         else generator.placePlayer(player);
 
         generator.generateEnemies(enemies, this.player);
-        generator.generateItem(gameMap, items);
 
         screen.clear();
 

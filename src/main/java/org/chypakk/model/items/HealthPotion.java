@@ -10,6 +10,7 @@ public class HealthPotion extends Potion {
         setSymbol('!');
         setColor(TextColor.ANSI.RED);
         setPower(3);
+        setDescription("Восстанавливает " + getPower() + " HP");
     }
 
 
