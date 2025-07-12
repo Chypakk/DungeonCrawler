@@ -32,12 +32,6 @@ public class Render {
             case RenderMode.INVENTORY -> renderInventory(player);
             case RenderMode.DEATH -> renderDeathScreen();
         }
-        if (currentMode == RenderMode.GAME) {
-            renderGame(map, player, enemies, items, levelDungeon);
-        } else {
-
-        }
-
     }
 
     public void renderDeathScreen() throws IOException {
