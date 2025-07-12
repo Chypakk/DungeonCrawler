@@ -49,8 +49,11 @@ public class LevelGenerator {
         }
         connectRooms();
         addWalls();
+        smoothMap();
         addExit();
+
     }
+
 
     private void connectRooms() {
         for (int i = 0; i < rooms.size() - 1; i++) {
@@ -96,10 +99,60 @@ public class LevelGenerator {
         Random random = new Random();
         Room randomRoom = rooms.get(random.nextInt(0, rooms.size()));
 
-        int randX = random.nextInt(randomRoom.getX() + 1, randomRoom.getX() + randomRoom.getWidth());
-        int randY = random.nextInt(randomRoom.getY() + 1, randomRoom.getY() + randomRoom.getHeight());
+        int randX, randY;
+
+        do {
+            randX = random.nextInt(randomRoom.getX() + 1, randomRoom.getX() + randomRoom.getWidth());
+            randY = random.nextInt(randomRoom.getY() + 1, randomRoom.getY() + randomRoom.getHeight());
+        }while (countAdjacentWalls(randX, randY) == 2);
 
         map.setTile(randX, randY, '>');
+    }
+
+    private void smoothMap() {
+        char[][] newTiles = new char[map.getHeight()][map.getWidth()];
+        for (int y = 0; y < map.getHeight(); y++) {
+            for (int x = 0; x < map.getWidth(); x++) {
+                newTiles[y][x] = map.getTile(x, y);
+            }
+        }
+
+        for (int y = 1; y < map.getHeight() - 1; y++) {
+            for (int x = 1; x < map.getWidth() - 1; x++) {
+                if (map.getTile(x, y) == '#') {
+                    int wallCount = countAdjacentWalls(x, y);
+
+
+                    if (wallCount < 2) {
+                        newTiles[y][x] = ' ';
+                    }
+                }
+            }
+        }
+
+        for (int y = 0; y < map.getHeight(); y++) {
+            for (int x = 0; x < map.getWidth(); x++) {
+                map.setTile(x, y, newTiles[y][x]);
+            }
+        }
+    }
+
+    private int countAdjacentWalls(int x, int y) {
+        int count = 0;
+        for (int ny = -1; ny <= 1; ny++) {
+            for (int nx = -1; nx <= 1; nx++) {
+                if (nx == 0 && ny == 0) continue;
+
+                int checkX = x + nx;
+                int checkY = y + ny;
+
+                if (map.isInBounds(checkX, checkY) &&
+                        map.getTile(checkX, checkY) == '#') {
+                    count++;
+                }
+            }
+        }
+        return count;
     }
 
     public void generateEnemies(List<Enemy> enemies, Player player) {
