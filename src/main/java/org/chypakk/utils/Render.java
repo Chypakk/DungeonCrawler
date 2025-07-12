@@ -27,12 +27,33 @@ public class Render {
     }
 
     public void render(GameMap map, Player player, List<Enemy> enemies, List<Item> items, int levelDungeon) throws IOException {
+        switch (currentMode){
+            case RenderMode.GAME -> renderGame(map, player, enemies, items, levelDungeon);
+            case RenderMode.INVENTORY -> renderInventory(player);
+            case RenderMode.DEATH -> renderDeathScreen();
+        }
         if (currentMode == RenderMode.GAME) {
             renderGame(map, player, enemies, items, levelDungeon);
         } else {
-            renderInventory(player);
+
         }
 
+    }
+
+    public void renderDeathScreen() throws IOException {
+        screen.clear();
+
+        graphics.setForegroundColor(TextColor.ANSI.WHITE);
+        graphics.putString(width / 2 - 33, height / 2 - 8, "██╗   ██╗ ██████╗ ██╗   ██╗    ██████╗ ██╗██████╗ ███████╗██████╗");
+        graphics.putString(width / 2 - 33, height / 2 - 7, "╚██╗ ██╔╝██╔═══██╗██║   ██║    ██╔══██╗██║██╔══██╗██╔════╝██╔══██╗");
+        graphics.putString(width / 2 - 33, height / 2 - 6, " ╚████╔╝ ██║   ██║██║   ██║    ██║  ██║██║██║  ██║█████╗  ██║  ██║");
+        graphics.putString(width / 2 - 33, height / 2 - 5, "  ╚██╔╝  ██║   ██║██║   ██║    ██║  ██║██║██║  ██║██╔══╝  ██║  ██║");
+        graphics.putString(width / 2 - 33, height / 2 - 4, "  ╚██╔╝  ██║   ██║██║   ██║    ██║  ██║██║██║  ██║██╔══╝  ██║  ██║");
+        graphics.putString(width / 2 - 33, height / 2 - 3, "   ██║   ╚██████╔╝╚██████╔╝    ██████╔╝██║██████╔╝███████╗██████╔╝");
+        graphics.putString(width / 2 - 33, height / 2 - 2, "   ╚═╝    ╚═════╝  ╚═════╝     ╚═════╝ ╚═╝╚═════╝ ╚══════╝╚═════╝");
+        graphics.putString(width / 2 - 10, height / 2, "Начать заново? [y/n]");
+
+        screen.refresh();
     }
 
     private void renderGame(GameMap map, Player player, List<Enemy> enemies, List<Item> items, int levelDungeon) throws IOException {
@@ -163,5 +184,9 @@ public class Render {
 
     public void setInventoryMode() {
         currentMode = RenderMode.INVENTORY;
+    }
+
+    public void setDeathMode(){
+        currentMode = RenderMode.DEATH;
     }
 }

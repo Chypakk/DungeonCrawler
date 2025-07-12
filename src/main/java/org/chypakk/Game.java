@@ -23,7 +23,7 @@ public class Game {
     private static final int WIDTH = 80;
     private static final int HEIGHT = 24;
     private int levelDungeon = 1;
-
+    private boolean gameContinues;
 
     private GameMap gameMap;
     private Player player;
@@ -45,6 +45,7 @@ public class Game {
                 .createTerminal());
         screen.setCursorPosition(null);
         renderer = new Render(screen, screen.newTextGraphics(), WIDTH, HEIGHT);
+        gameContinues = true;
 
         System.out.println("Screen size - " + screen.getTerminalSize().getRows() + ", " + screen.getTerminalSize().getColumns());
 
@@ -54,8 +55,7 @@ public class Game {
     public void start() throws IOException {
         screen.startScreen();
 
-        while (true) {
-
+        while (gameContinues) {
             updatePlayerVisible();
             renderer.render(gameMap, player, enemies, items, levelDungeon);
 
@@ -66,6 +66,10 @@ public class Game {
             if (renderer.getCurrentMode() == RenderMode.GAME) {
                 checkCombat();
                 updateEnemies();
+            }
+
+            if (player.isDead()){
+                renderer.setDeathMode();
             }
 
         }
@@ -122,6 +126,9 @@ public class Game {
 
             if (renderer.getCurrentMode() == RenderMode.INVENTORY) {
                 handleInventoryInput(key);
+                return;
+            } else if (renderer.getCurrentMode() == RenderMode.DEATH){
+                handleDeathInput(key);
                 return;
             }
 
@@ -194,6 +201,16 @@ public class Game {
                 levelDungeon++;
                 generateLevel(player);
             }
+        }
+    }
+
+    private void handleDeathInput(KeyStroke key) {
+        if (key.getCharacter() == 'y' || key.getCharacter() == 'н') {
+            renderer.setGameMode();
+            generateLevel(null);
+        }
+        else if (key.getCharacter() == 'n' || key.getCharacter() == 'т'){
+            gameContinues = false;
         }
     }
 
