@@ -6,8 +6,6 @@ import com.googlecode.lanterna.input.KeyType;
 import com.googlecode.lanterna.screen.Screen;
 import com.googlecode.lanterna.screen.TerminalScreen;
 import com.googlecode.lanterna.terminal.DefaultTerminalFactory;
-import com.googlecode.lanterna.terminal.Terminal;
-import com.googlecode.lanterna.terminal.swing.AWTTerminalFontConfiguration;
 import com.googlecode.lanterna.terminal.swing.SwingTerminalFontConfiguration;
 import org.chypakk.model.actors.Enemy;
 import org.chypakk.model.actors.Player;
@@ -60,7 +58,7 @@ public class Game {
             renderer.render(gameMap, player, enemies, items, levelDungeon);
 
             KeyStroke key = screen.readInput();
-            if (key.getKeyType() == KeyType.Escape) break;
+            if (key.getKeyType() == KeyType.F2) break;
             waitForPlayerInput(key);
 
             if (renderer.getCurrentMode() == RenderMode.GAME) {
@@ -68,7 +66,7 @@ public class Game {
                 updateEnemies();
             }
 
-            if (player.isDead()){
+            if (player.isDead()) {
                 renderer.setDeathMode();
             }
 
@@ -122,16 +120,15 @@ public class Game {
         if (key == null) return;
         Character input = key.getCharacter();
 
+        if (renderer.getCurrentMode() == RenderMode.INVENTORY) {
+            handleInventoryInput(key);
+            return;
+        } else if (renderer.getCurrentMode() == RenderMode.DEATH) {
+            handleDeathInput(key);
+            return;
+        }
+
         if (input != null) {
-
-            if (renderer.getCurrentMode() == RenderMode.INVENTORY) {
-                handleInventoryInput(key);
-                return;
-            } else if (renderer.getCurrentMode() == RenderMode.DEATH){
-                handleDeathInput(key);
-                return;
-            }
-
             int newX = player.getX(), newY = player.getY();
 
             switch (input) {
@@ -205,17 +202,17 @@ public class Game {
     }
 
     private void handleDeathInput(KeyStroke key) {
-        if (key.getCharacter() == 'y' || key.getCharacter() == 'н') {
+        if (key.getKeyType() == KeyType.Escape || key.getCharacter() == 'n' || key.getCharacter() == 'т') {
+            gameContinues = false;
+        } else if (key.getCharacter() == 'y' || key.getCharacter() == 'н') {
             renderer.setGameMode();
             generateLevel(null);
-        }
-        else if (key.getCharacter() == 'n' || key.getCharacter() == 'т'){
-            gameContinues = false;
+
         }
     }
 
     private void handleInventoryInput(KeyStroke key) throws IOException {
-        if (key.getCharacter() == 'i' || key.getCharacter() == 'ш') {
+        if (key.getKeyType() == KeyType.Escape || key.getCharacter() == 'i' || key.getCharacter() == 'ш') {
             renderer.setGameMode();
             return;
         }

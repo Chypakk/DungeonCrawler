@@ -54,7 +54,6 @@ public class LevelGenerator {
 
     }
 
-
     private void connectRooms() {
         for (int i = 0; i < rooms.size() - 1; i++) {
             int x1 = rooms.get(i).getCenterX(), y1 = rooms.get(i).getCenterY();
@@ -124,7 +123,7 @@ public class LevelGenerator {
 
 
                     if (wallCount < 2) {
-                        newTiles[y][x] = ' ';
+                        newTiles[y][x] = '.';
                     }
                 }
             }
@@ -155,31 +154,24 @@ public class LevelGenerator {
         return count;
     }
 
-    public void generateEnemies(List<Enemy> enemies, Player player) {
+    public void generateItem(GameMap map, List<Item> items) {
+        Random random = new Random();
+        int itemCount = random.nextInt(rooms.size() - 1);
 
-        int enemiesCount = rooms.size() - 2;
-        if (enemiesCount <= 0) return;
+        System.out.println("Items count - " + itemCount);
 
-        System.out.println("Enemies count - " + enemiesCount);
-
-        int x, y, playerX, playerY;
-        playerX = player.getX();
-        playerY = player.getY();
-
-        for (int i = 0; i < enemiesCount; i++) {
-
+        for (int i = 0; i < itemCount; i++) {
+            int x, y;
             do {
-                Room randomRoom = rooms.get(random.nextInt(0, rooms.size()));
+                Room randomRoom = rooms.get(new Random().nextInt(rooms.size()));
                 x = random.nextInt(randomRoom.getX() + 1, randomRoom.getX() + randomRoom.getWidth() - 1);
                 y = random.nextInt(randomRoom.getY() + 1, randomRoom.getY() + randomRoom.getHeight() - 1);
+            } while (map.getTile(x, y) != '.');
 
-            } while (x == playerX && y == playerY && map.getTile(x, y) != '.');
-
-            Enemy enemy = getRandomEnemy();
-            enemy.setX(x);
-            enemy.setY(y);
-
-            enemies.add(enemy);
+            Item item = new HealthPotion();
+            item.setX(x);
+            item.setY(y);
+            items.add(item);
         }
     }
 
@@ -213,24 +205,31 @@ public class LevelGenerator {
         player.setY(y);
     }
 
-    public void generateItem(GameMap map, List<Item> items) {
-        Random random = new Random();
-        int itemCount = random.nextInt(rooms.size() - 1);
+    public void generateEnemies(List<Enemy> enemies, Player player) {
 
-        System.out.println("Items count - " + itemCount);
+        int enemiesCount = rooms.size() - 2;
+        if (enemiesCount <= 0) return;
 
-        for (int i = 0; i < itemCount; i++) {
-            int x, y;
+        System.out.println("Enemies count - " + enemiesCount);
+
+        int x, y, playerX, playerY;
+        playerX = player.getX();
+        playerY = player.getY();
+
+        for (int i = 0; i < enemiesCount; i++) {
+
             do {
-                Room randomRoom = rooms.get(new Random().nextInt(rooms.size()));
+                Room randomRoom = rooms.get(random.nextInt(0, rooms.size()));
                 x = random.nextInt(randomRoom.getX() + 1, randomRoom.getX() + randomRoom.getWidth() - 1);
                 y = random.nextInt(randomRoom.getY() + 1, randomRoom.getY() + randomRoom.getHeight() - 1);
-            } while (map.getTile(x, y) != '.');
 
-            Item item = new HealthPotion();
-            item.setX(x);
-            item.setY(y);
-            items.add(item);
+            } while (x == playerX && y == playerY && map.getTile(x, y) != '.');
+
+            Enemy enemy = getRandomEnemy();
+            enemy.setX(x);
+            enemy.setY(y);
+
+            enemies.add(enemy);
         }
     }
 
