@@ -3,6 +3,8 @@ package org.chypakk.utils;
 import com.googlecode.lanterna.TextColor;
 import com.googlecode.lanterna.graphics.TextGraphics;
 import com.googlecode.lanterna.screen.Screen;
+import org.chypakk.model.Cell;
+import org.chypakk.model.Entity;
 import org.chypakk.model.actors.Enemy;
 import org.chypakk.GameMap;
 import org.chypakk.model.actors.Player;
@@ -27,7 +29,7 @@ public class Render {
     }
 
     public void render(GameMap map, Player player, List<Enemy> enemies, List<Item> items, int levelDungeon) throws IOException {
-        switch (currentMode){
+        switch (currentMode) {
             case RenderMode.GAME -> renderGame(map, player, enemies, items, levelDungeon);
             case RenderMode.INVENTORY -> renderInventory(player);
             case RenderMode.DEATH -> renderDeathScreen();
@@ -55,36 +57,42 @@ public class Render {
 
         for (int y = 0; y < height; y++) {
             for (int x = 0; x < width; x++) {
+                Cell currentCell = map.getCell(x, y);
+                if (!currentCell.isExplored()) continue;
 
-                if (!map.isExplored(x, y)) continue;
+                if (currentCell.getEntity() != null) {
+                    Entity entity = currentCell.getEntity();
+                    if (entity instanceof Enemy) {
+                        if (currentCell.isVisible()) {
+                            graphics.setForegroundColor(entity.getColor());
+                            graphics.setCharacter(x, y, entity.getSymbol());
+                        }
+                        else {
+                            char tile = currentCell.getTile();
+                            graphics.setForegroundColor(getTileColor(tile, currentCell.isVisible()));
+                            graphics.setCharacter(x, y, tile);
+                        }
+                    } else if (entity instanceof Item) {
 
-                char tile = map.getTile(x, y);
-                graphics.setForegroundColor(getTileColor(tile, map.isVisible(x, y)));
-                graphics.setCharacter(x, y, tile);
+                        if (currentCell.isVisible()) {
+                            graphics.setForegroundColor(entity.getColor());
+                        } else {
+                            graphics.setForegroundColor(TextColor.ANSI.BLACK_BRIGHT);
+                        }
+                        graphics.setCharacter(x, y, entity.getSymbol());
+                    }
+
+                } else {
+                    char tile = currentCell.getTile();
+                    graphics.setForegroundColor(getTileColor(tile, currentCell.isVisible()));
+                    graphics.setCharacter(x, y, tile);
+                }
 
             }
         }
 
         graphics.setForegroundColor(player.getColor());
         graphics.setCharacter(player.getX(), player.getY(), player.getSymbol());
-
-        for (Enemy enemy : enemies) {
-            if (map.isVisible(enemy.getX(), enemy.getY())) {
-                graphics.setForegroundColor(enemy.getColor());
-                graphics.setCharacter(enemy.getX(), enemy.getY(), enemy.getSymbol());
-            }
-        }
-
-        for (Item item : items) {
-            if (!map.isExplored(item.getX(), item.getY())) continue;
-
-            if (map.isVisible(item.getX(), item.getY())) {
-                graphics.setForegroundColor(item.getColor());
-            } else {
-                graphics.setForegroundColor(TextColor.ANSI.BLACK_BRIGHT);
-            }
-            graphics.setCharacter(item.getX(), item.getY(), item.getSymbol());
-        }
 
         graphics.setForegroundColor(TextColor.ANSI.WHITE);
         graphics.putString(1, screen.getTerminalSize().getRows() - 1, "i - инвентарь, z - ждать");
@@ -140,7 +148,7 @@ public class Render {
     }
 
     private void renderDescriptionItem(Player player) {
-        if (player.getSelectedItem() != null){
+        if (player.getSelectedItem() != null) {
             graphics.setBackgroundColor(TextColor.ANSI.BLACK);
             graphics.setForegroundColor(TextColor.ANSI.WHITE);
             graphics.putString(3, height / 2 + 8, player.getSelectedItem().getDescription());
@@ -162,7 +170,7 @@ public class Render {
         }
     }
 
-    private void renderStatusPlayer(Player player){
+    private void renderStatusPlayer(Player player) {
         graphics.setForegroundColor(TextColor.ANSI.WHITE);
         graphics.putString(width / 2 + 10, 1, "HP - " + player.getHealth() + "/" + player.getMaxHealth());
         graphics.setBackgroundColor(TextColor.ANSI.BLACK);
@@ -180,7 +188,7 @@ public class Render {
         currentMode = RenderMode.INVENTORY;
     }
 
-    public void setDeathMode(){
+    public void setDeathMode() {
         currentMode = RenderMode.DEATH;
     }
 }

@@ -1,5 +1,6 @@
 package org.chypakk.utils;
 
+import org.chypakk.model.Cell;
 import org.chypakk.model.actors.Enemy;
 import org.chypakk.GameMap;
 import org.chypakk.model.actors.Goblin;
@@ -26,6 +27,7 @@ public class LevelGenerator {
 
     public void generate() {
         generateRooms();
+
     }
 
     private void generateRooms() {
@@ -154,7 +156,7 @@ public class LevelGenerator {
         return count;
     }
 
-    public void generateItem(GameMap map, List<Item> items) {
+    public void generateItem() {
         Random random = new Random();
         int itemCount = random.nextInt(rooms.size() - 1);
 
@@ -169,9 +171,7 @@ public class LevelGenerator {
             } while (map.getTile(x, y) != '.');
 
             Item item = new HealthPotion();
-            item.setX(x);
-            item.setY(y);
-            items.add(item);
+            map.getCell(x,y).setEntity(item);
         }
     }
 
@@ -185,9 +185,7 @@ public class LevelGenerator {
             x = randomRoom.getCenterX();
             y = randomRoom.getCenterY();
         } while (map.getTile(x, y) != '.');
-
-        player.setX(x);
-        player.setY(y);
+        map.getCell(x,y).setEntity(player);
 
         return player;
     }
@@ -200,12 +198,10 @@ public class LevelGenerator {
             x = randomRoom.getCenterX();
             y = randomRoom.getCenterY();
         } while (map.getTile(x, y) != '.');
-
-        player.setX(x);
-        player.setY(y);
+        map.getCell(x,y).setEntity(player);
     }
 
-    public void generateEnemies(List<Enemy> enemies, Player player) {
+    public void generateEnemies(Player player) {
 
         int enemiesCount = rooms.size() - 2;
         if (enemiesCount <= 0) return;
@@ -224,12 +220,8 @@ public class LevelGenerator {
                 y = random.nextInt(randomRoom.getY() + 1, randomRoom.getY() + randomRoom.getHeight() - 1);
 
             } while (x == playerX && y == playerY && map.getTile(x, y) != '.');
-
             Enemy enemy = getRandomEnemy();
-            enemy.setX(x);
-            enemy.setY(y);
-
-            enemies.add(enemy);
+            map.getCell(x,y).setEntity(enemy);
         }
     }
 

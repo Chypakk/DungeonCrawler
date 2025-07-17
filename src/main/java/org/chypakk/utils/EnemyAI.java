@@ -1,5 +1,6 @@
 package org.chypakk.utils;
 
+import org.chypakk.model.Cell;
 import org.chypakk.model.actors.Enemy;
 import org.chypakk.GameMap;
 import org.chypakk.model.actors.Player;
@@ -30,13 +31,20 @@ public class EnemyAI {
         if (Math.abs(player.getX() - enemy.getX()) <= 1 && Math.abs(player.getY() - enemy.getY()) <= 1) {
             if (Math.abs(player.getX() - enemy.getX()) == 1 && Math.abs(player.getY() - enemy.getY()) == 1) {
                 int newX = enemy.getX() + dx, newY = enemy.getY() + dy;
+
                 if (new Random().nextInt() < 0.5) {
                     if (map.isWalkable(newX, enemy.getY()) && !isEnemyAt(enemies, newX, enemy.getY())) {
-                        enemy.setX(enemy.getX() + dx);
+
+                        Cell cell = map.getCell(enemy.getX() + dx, enemy.getY());
+                        map.moveEnemy(enemy, cell);
+
                     }
                 } else {
                     if (map.isWalkable(enemy.getX(), newY) && !isEnemyAt(enemies, enemy.getX(), newY)) {
-                        enemy.setY(enemy.getY() + dy);
+
+                        Cell cell = map.getCell(enemy.getX(), enemy.getY() + dy);
+                        map.moveEnemy(enemy, cell);
+
                     }
                 }
             }
@@ -44,9 +52,15 @@ public class EnemyAI {
         }
 
         if (dx != 0 && map.isWalkable(enemy.getX() + dx, enemy.getY()) && !isEnemyAt(enemies, enemy.getX() + dx, enemy.getY())) {
-            enemy.setX(enemy.getX() + dx);
+
+            Cell cell = map.getCell(enemy.getX() + dx, enemy.getY());
+            map.moveEnemy(enemy, cell);
+
         } else if (dy != 0 && map.isWalkable(enemy.getX(), enemy.getY() + dy) && !isEnemyAt(enemies, enemy.getX(), enemy.getY() + dy)) {
-            enemy.setY(enemy.getY() + dy);
+
+            Cell cell = map.getCell(enemy.getX(), enemy.getY() + dy);
+            map.moveEnemy(enemy, cell);
+
         }
     }
 
@@ -67,9 +81,9 @@ public class EnemyAI {
 
         if (!possibleMoves.isEmpty()) {
             int[] move = possibleMoves.get(new Random().nextInt(possibleMoves.size()));
+            Cell cell = map.getCell(enemy.getX() + move[0], enemy.getY() + move[1]);
+            map.moveEnemy(enemy, cell);
 
-            enemy.setX(enemy.getX() + move[0]);
-            enemy.setY(enemy.getY() + move[1]);
         }
     }
 

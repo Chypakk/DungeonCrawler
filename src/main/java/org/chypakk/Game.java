@@ -58,7 +58,7 @@ public class Game {
             renderer.render(gameMap, player, enemies, items, levelDungeon);
 
             KeyStroke key = screen.readInput();
-            if (key.getKeyType() == KeyType.F2) break;
+            if (key.getKeyType() == KeyType.F1) break;
             waitForPlayerInput(key);
 
             if (renderer.getCurrentMode() == RenderMode.GAME) {
@@ -89,18 +89,18 @@ public class Game {
 
     private void generateLevel(Player player) {
         gameMap = new GameMap(WIDTH, HEIGHT);
-        enemies = new ArrayList<>();
-        items = new ArrayList<>();
-
         LevelGenerator generator = new LevelGenerator(gameMap);
 
         generator.generate();
-        generator.generateItem(gameMap, items);
+        generator.generateItem();
 
         if (player == null) this.player = generator.generatePlayer();
         else generator.placePlayer(player);
 
-        generator.generateEnemies(enemies, this.player);
+        generator.generateEnemies(this.player);
+
+        enemies = gameMap.getEnemies();
+        items = gameMap.getItems();
 
         screen.clear();
 
@@ -169,13 +169,11 @@ public class Game {
                     if (enemy.getX() == newX && enemy.getY() == newY) {
                         enemy.takeDamage(player.getAttackStrength());
                         System.out.println("Enemy take damage");
-                        canMove = false;
-                        break;
-                    }
-                }
-                enemies.removeIf(Enemy::isDead);
-                for (Enemy enemy : enemies) {
-                    if (enemy.getX() == newX && enemy.getY() == newY) {
+                        if (enemy.isDead()){
+                            gameMap.removeEnemy(enemy);
+                            enemies.remove(enemy);
+                        }
+
                         canMove = false;
                         break;
                     }
@@ -185,12 +183,13 @@ public class Game {
                 if (item != null) {
                     player.addToInventory(item);
                     gameMap.setTile(newX, newY, '.');
+                    gameMap.removeItem(item);
                     items.remove(item);
                     System.out.println("Подобран: " + item.getName());
                 }
 
                 if (canMove) {
-                    player.move(newX, newY);
+                    player.setCell(gameMap.getCell(newX, newY));
                 }
             }
 

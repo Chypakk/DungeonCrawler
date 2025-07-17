@@ -1,31 +1,35 @@
 package org.chypakk;
 
-import java.util.Arrays;
+import org.chypakk.model.Cell;
+import org.chypakk.model.Entity;
+import org.chypakk.model.actors.Actor;
+import org.chypakk.model.actors.Enemy;
+import org.chypakk.model.actors.Player;
+import org.chypakk.model.items.Item;
+
+import java.util.ArrayList;
+import java.util.List;
 
 public class GameMap {
     private final int width;
     private final int height;
 
-    private final char[][] tiles;
-    private final boolean[][] visible;
-    private final boolean[][] explored;
+    private final Cell[][] cells;
 
     public GameMap(int width, int height) {
         this.width = width;
         this.height = height;
 
-        tiles = new char[height][width];
-        visible = new boolean[height][width];
-        explored = new boolean[height][width];
+        this.cells = new Cell[height][width];
 
         init();
     }
 
-    private void init(){
+    private void init() {
         for (int y = 0; y < height; y++) {
-            Arrays.fill(tiles[y], ' ');
-            Arrays.fill(visible[y], false);
-            Arrays.fill(explored[y], false);
+            for (int x = 0; x < width; x++) {
+                cells[y][x] = new Cell(x, y, ' ');
+            }
         }
     }
 
@@ -37,42 +41,102 @@ public class GameMap {
         return width;
     }
 
-    public char getTile(int x, int y){
-        return tiles[y][x];
+    public Cell getCell(int x, int y) {
+        if (isInBounds(x, y)) {
+            return cells[y][x];
+        }
+        return null;
     }
 
-    public void setTile(int x, int y, char tile){
-        if (isInBounds(x, y)){
-            tiles[y][x] = tile;
+    public char getTile(int x, int y) {
+        return getCell(x, y).getTile();
+    }
+
+    public void setTile(int x, int y, char tile) {
+        if (isInBounds(x, y)) {
+            cells[y][x].setTile(tile);
         }
     }
 
-    public boolean isVisible(int x, int y){
-        return visible[y][x];
+    public boolean isVisible(int x, int y) {
+        return getCell(x, y).isVisible();
     }
 
-    public boolean isExplored(int x, int y){
-        return explored[y][x];
+    public boolean isExplored(int x, int y) {
+        return getCell(x, y).isExplored();
     }
 
-    public void setVisible(int x, int y, boolean value){
-        if (isInBounds(x, y)){
-            visible[y][x] = value;
-            if (value) explored[y][x] = true;
+    public void setVisible(int x, int y, boolean value) {
+        if (isInBounds(x, y)) {
+            getCell(x, y).setVisible(value);
         }
     }
 
     public boolean isWalkable(int x, int y) {
-        return isInBounds(x, y) && tiles[y][x] != '#';
+        return isInBounds(x, y) && getCell(x, y).isWalkable();
     }
 
     public boolean isInBounds(int x, int y) {
         return x >= 0 && x < width && y >= 0 && y < height;
     }
 
-    public void clearVisible(){
-        for (boolean[] row : visible){
-            Arrays.fill(row, false);
+    public void clearVisible() {
+        for (int y = 0; y < height; y++) {
+            for (int x = 0; x < width; x++) {
+                getCell(x, y).setVisible(false);
+            }
         }
+    }
+
+    public List<Item> getItems(){
+        List<Item> items = new ArrayList<>();
+        for (int y = 0; y < height; y++) {
+            for (int x = 0; x < width; x++) {
+                Entity currentEntity = getCell(x,y).getEntity();
+                if (currentEntity instanceof Item) items.add((Item)currentEntity);
+            }
+        }
+        return items;
+    }
+
+    public List<Enemy> getEnemies(){
+        List<Enemy> items = new ArrayList<>();
+        for (int y = 0; y < height; y++) {
+            for (int x = 0; x < width; x++) {
+                Entity currentEntity = getCell(x,y).getEntity();
+                if (currentEntity instanceof Enemy) items.add((Enemy) currentEntity);
+            }
+        }
+        return items;
+    }
+
+    public Player getPlayer(){
+        for (int y = 0; y < height; y++) {
+            for (int x = 0; x < width; x++) {
+                Entity currentEntity = getCell(x,y).getEntity();
+                if (currentEntity instanceof Player) return (Player) currentEntity;
+            }
+        }
+        return null;
+    }
+
+    public void removeItem(Item item) {
+        Cell cell = getCell(item.getX(), item.getY());
+        cell.setEntity(null);
+        item.setCell(null);
+    }
+
+    public void removeEnemy(Enemy enemy) {
+        Cell cell = getCell(enemy.getX(), enemy.getY());
+        cell.setEntity(null);
+        enemy.setCell(null);
+    }
+
+    public void moveEnemy(Enemy enemy, Cell cell){
+        Cell oldCell = getCell(enemy.getX(), enemy.getY());
+        oldCell.setEntity(null);
+        cell.setEntity(enemy);
+        enemy.setCell(cell);
+
     }
 }

@@ -3,7 +3,7 @@ package org.chypakk.model;
 import com.googlecode.lanterna.TextColor;
 
 public abstract class Entity {
-    private int x, y;
+    protected Cell currentCell;
     private char symbol;
     private TextColor color;
 
@@ -24,24 +24,15 @@ public abstract class Entity {
     }
 
     public int getX() {
-        return x;
-    }
-
-    public void setX(int x) {
-        this.x = x;
+        return currentCell.getX();
     }
 
     public int getY() {
-        return y;
+        return currentCell.getY();
     }
 
-    public void setY(int y) {
-        this.y = y;
-    }
-
-    public void move(int x, int y){
-        this.x = x;
-        this.y = y;
+    public void setCell(Cell currentCell) {
+        this.currentCell = currentCell;
     }
 
 }
