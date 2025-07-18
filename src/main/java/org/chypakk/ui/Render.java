@@ -1,4 +1,4 @@
-package org.chypakk.utils;
+package org.chypakk.ui;
 
 import com.googlecode.lanterna.TextColor;
 import com.googlecode.lanterna.graphics.TextGraphics;
@@ -57,36 +57,56 @@ public class Render {
 
         for (int y = 0; y < height; y++) {
             for (int x = 0; x < width; x++) {
-                Cell currentCell = map.getCell(x, y);
-                if (!currentCell.isExplored()) continue;
+                Cell cell = map.getCell(x, y);
+                if (!cell.isExplored()) continue;
 
-                if (currentCell.getEntity() != null) {
-                    Entity entity = currentCell.getEntity();
-                    if (entity instanceof Enemy) {
-                        if (currentCell.isVisible()) {
-                            graphics.setForegroundColor(entity.getColor());
-                            graphics.setCharacter(x, y, entity.getSymbol());
-                        }
-                        else {
-                            char tile = currentCell.getTile();
-                            graphics.setForegroundColor(getTileColor(tile, currentCell.isVisible()));
-                            graphics.setCharacter(x, y, tile);
-                        }
-                    } else if (entity instanceof Item) {
-
-                        if (currentCell.isVisible()) {
-                            graphics.setForegroundColor(entity.getColor());
-                        } else {
-                            graphics.setForegroundColor(TextColor.ANSI.BLACK_BRIGHT);
-                        }
-                        graphics.setCharacter(x, y, entity.getSymbol());
-                    }
-
+                Entity entity = cell.getEntity();
+                char symbol;
+                TextColor color;
+                
+                if (entity == null){
+                    symbol = cell.getTile();
+                    color = getTileColor(symbol, cell.isVisible());
+                } else if (cell.isVisible()) {
+                    symbol = entity.getSymbol();
+                    color = entity.getColor();
+                } else if (entity instanceof Item) {
+                    symbol = entity.getSymbol();
+                    color = TextColor.ANSI.BLACK_BRIGHT;
                 } else {
-                    char tile = currentCell.getTile();
-                    graphics.setForegroundColor(getTileColor(tile, currentCell.isVisible()));
-                    graphics.setCharacter(x, y, tile);
+                    symbol = cell.getTile();
+                    color = getTileColor(symbol, false);
                 }
+
+                graphics.setForegroundColor(color);
+                graphics.setCharacter(x, y, symbol);
+
+//                if (cell.getEntity() != null) {
+//                    if (entity instanceof Enemy) {
+//                        if (cell.isVisible()) {
+//                            graphics.setForegroundColor(entity.getColor());
+//                            graphics.setCharacter(x, y, entity.getSymbol());
+//                        }
+//                        else {
+//                            char tile = cell.getTile();
+//                            graphics.setForegroundColor(getTileColor(tile, cell.isVisible()));
+//                            graphics.setCharacter(x, y, tile);
+//                        }
+//                    } else if (entity instanceof Item) {
+//
+//                        if (cell.isVisible()) {
+//                            graphics.setForegroundColor(entity.getColor());
+//                        } else {
+//                            graphics.setForegroundColor(TextColor.ANSI.BLACK_BRIGHT);
+//                        }
+//                        graphics.setCharacter(x, y, entity.getSymbol());
+//                    }
+//
+//                } else {
+//                    char tile = cell.getTile();
+//                    graphics.setForegroundColor(getTileColor(tile, cell.isVisible()));
+//                    graphics.setCharacter(x, y, tile);
+//                }
 
             }
         }

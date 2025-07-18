@@ -10,6 +10,8 @@ import com.googlecode.lanterna.terminal.swing.SwingTerminalFontConfiguration;
 import org.chypakk.model.actors.Enemy;
 import org.chypakk.model.actors.Player;
 import org.chypakk.model.items.Item;
+import org.chypakk.ui.Render;
+import org.chypakk.ui.RenderMode;
 import org.chypakk.utils.*;
 
 import java.awt.*;

@@ -1,4 +1,4 @@
-package org.chypakk.utils;
+package org.chypakk.ui;
 
 public enum RenderMode {
     GAME, INVENTORY, DEATH
