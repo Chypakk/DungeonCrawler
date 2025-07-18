@@ -5,66 +5,72 @@ import org.chypakk.model.actors.Enemy;
 import org.chypakk.GameMap;
 import org.chypakk.model.actors.Player;
 
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Random;
+import java.util.*;
 
 public class EnemyAI {
+
+    private static final Random random = new Random();
+
     public static void updateEnemies(List<Enemy> enemies, Player player, GameMap map) {
+
+        Set<Cell> occupiedCells = new HashSet<>(enemies.size() + 1);
+
+        occupiedCells.add(map.getCell(player.getX(), player.getY()));
+        occupiedCells.addAll(enemies.stream().map(en -> map.getCell(en.getX(), en.getY())).toList());
 
         for (Enemy enemy : enemies) {
             enemy.setAlert(FieldOfView.calculateEnemyVisible(map, enemy, player));
 
+            Cell currentCell = map.getCell(enemy.getX(), enemy.getY());
+            occupiedCells.remove(currentCell);
+
             if (enemy.isAlert()) {
-                moveToPlayer(enemy, enemies, player, map);
+                moveToPlayer(enemy, occupiedCells, player, map);
             } else {
-                wanderRandomly(enemy, enemies, player, map);
+                wanderRandomly(enemy, occupiedCells, map);
             }
+
+            occupiedCells.add(map.getCell(enemy.getX(), enemy.getY()));
         }
     }
 
 
-    private static void moveToPlayer(Enemy enemy, List<Enemy> enemies, Player player, GameMap map) {
+    private static void moveToPlayer(Enemy enemy, Set<Cell> occupiedCells, Player player, GameMap map) {
         int dx = Integer.compare(player.getX(), enemy.getX());
         int dy = Integer.compare(player.getY(), enemy.getY());
+        int distX = Math.abs(player.getX() - enemy.getX());
+        int distY = Math.abs(player.getY() - enemy.getY());
+        int newX = enemy.getX() + dx;
+        int newY = enemy.getY() + dy;
 
-        if (Math.abs(player.getX() - enemy.getX()) <= 1 && Math.abs(player.getY() - enemy.getY()) <= 1) {
-            if (Math.abs(player.getX() - enemy.getX()) == 1 && Math.abs(player.getY() - enemy.getY()) == 1) {
-                int newX = enemy.getX() + dx, newY = enemy.getY() + dy;
+        if (distX == 1 && distY == 1) {
+            List<Cell> possibleMoves = new ArrayList<>(2);
 
-                if (new Random().nextInt() < 0.5) {
-                    if (map.isWalkable(newX, enemy.getY()) && !isEnemyAt(enemies, newX, enemy.getY())) {
 
-                        Cell cell = map.getCell(enemy.getX() + dx, enemy.getY());
-                        map.moveEnemy(enemy, cell);
+            if (isCellFree(map.getCell(newX, enemy.getY()), occupiedCells)) {
+                possibleMoves.add(map.getCell(newX, enemy.getY()));
+            }
 
-                    }
-                } else {
-                    if (map.isWalkable(enemy.getX(), newY) && !isEnemyAt(enemies, enemy.getX(), newY)) {
 
-                        Cell cell = map.getCell(enemy.getX(), enemy.getY() + dy);
-                        map.moveEnemy(enemy, cell);
+            if (isCellFree(map.getCell(enemy.getX(), newY), occupiedCells)) {
+                possibleMoves.add(map.getCell(enemy.getX(), newY));
+            }
 
-                    }
-                }
+            if (!possibleMoves.isEmpty()) {
+                Cell targetCell = possibleMoves.get(random.nextInt(possibleMoves.size()));
+                map.moveEnemy(enemy, targetCell);
             }
             return;
         }
 
-        if (dx != 0 && map.isWalkable(enemy.getX() + dx, enemy.getY()) && !isEnemyAt(enemies, enemy.getX() + dx, enemy.getY())) {
-
-            Cell cell = map.getCell(enemy.getX() + dx, enemy.getY());
-            map.moveEnemy(enemy, cell);
-
-        } else if (dy != 0 && map.isWalkable(enemy.getX(), enemy.getY() + dy) && !isEnemyAt(enemies, enemy.getX(), enemy.getY() + dy)) {
-
-            Cell cell = map.getCell(enemy.getX(), enemy.getY() + dy);
-            map.moveEnemy(enemy, cell);
-
+        if (dx != 0 && isCellFree(map.getCell(newX, enemy.getY()), occupiedCells)) {
+            map.moveEnemy(enemy, map.getCell(newX, enemy.getY()));
+        } else if (dy != 0 && isCellFree(map.getCell(enemy.getX(), newY), occupiedCells)) {
+            map.moveEnemy(enemy, map.getCell(enemy.getX(), newY));
         }
     }
 
-    private static void wanderRandomly(Enemy enemy, List<Enemy> enemies, Player player, GameMap map) {
+    private static void wanderRandomly(Enemy enemy, Set<Cell> occupiedCells, GameMap map) {
         int[][] directions = {{1, 0}, {0, 1}, {-1, 0}, {0, -1}};
         List<int[]> possibleMoves = new ArrayList<>();
 
@@ -72,28 +78,22 @@ public class EnemyAI {
             int nearX = enemy.getX() + dir[0];
             int nearY = enemy.getY() + dir[1];
 
-            if (map.isWalkable(nearX, nearY) &&
-                    !isEnemyAt(enemies, nearX, nearY) &&
-                    (player.getX() != nearX && player.getY() != nearY)) {
+            Cell possibleCell = map.getCell(nearX, nearY);
+
+            if (isCellFree(possibleCell, occupiedCells)) {
                 possibleMoves.add(dir);
             }
         }
 
         if (!possibleMoves.isEmpty()) {
-            int[] move = possibleMoves.get(new Random().nextInt(possibleMoves.size()));
+            int[] move = possibleMoves.get(random.nextInt(possibleMoves.size()));
             Cell cell = map.getCell(enemy.getX() + move[0], enemy.getY() + move[1]);
             map.moveEnemy(enemy, cell);
 
         }
     }
 
-    private static boolean isEnemyAt(List<Enemy> enemies, int x, int y) {
-        for (Enemy e : enemies) {
-            if (e.getX() == x && e.getY() == y) {
-                return true;
-            }
-        }
-        return false;
+    private static boolean isCellFree(Cell cell, Set<Cell> occupiedCells) {
+        return cell != null && cell.isWalkable() && !occupiedCells.contains(cell);
     }
-
 }

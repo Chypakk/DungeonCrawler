@@ -189,7 +189,7 @@ public class Game {
                 }
 
                 if (canMove) {
-                    player.setCell(gameMap.getCell(newX, newY));
+                    gameMap.movePlayer(player, gameMap.getCell(newX, newY));
                 }
             }
 

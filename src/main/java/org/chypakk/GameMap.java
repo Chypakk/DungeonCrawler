@@ -139,4 +139,11 @@ public class GameMap {
         enemy.setCell(cell);
 
     }
+
+    public void movePlayer(Player player, Cell cell) {
+        Cell oldCell = getCell(player.getX(), player.getY());
+        oldCell.setEntity(null);
+        cell.setEntity(player);
+        player.setCell(cell);
+    }
 }
