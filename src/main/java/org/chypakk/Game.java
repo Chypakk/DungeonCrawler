@@ -99,7 +99,7 @@ public class Game {
         if (player == null) this.player = generator.generatePlayer();
         else generator.placePlayer(player);
 
-        generator.generateEnemies(this.player);
+        generator.generateEnemies();
 
         enemies = gameMap.getEnemies();
         items = gameMap.getItems();

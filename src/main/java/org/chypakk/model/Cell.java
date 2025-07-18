@@ -11,12 +11,23 @@ public class Cell {
     private boolean visible;
     private boolean explored;
 
-    public Cell(int x, int y, char tile) {
+    private String type;
+
+    public Cell(int x, int y, char tile, String type) {
         this.x = x;
         this.y = y;
         this.tile = tile;
         this.visible = false;
         this.explored = false;
+        this.type = type;
+    }
+
+    public String getType() {
+        return type;
+    }
+
+    public void setType(String type) {
+        this.type = type;
     }
 
     public int getX() {

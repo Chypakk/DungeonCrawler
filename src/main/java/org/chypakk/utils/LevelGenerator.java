@@ -45,43 +45,51 @@ public class LevelGenerator {
         for (var room : rooms) {
             for (int y = room.getY(); y < room.getY() + room.getHeight(); y++) {
                 for (int x = room.getX(); x < room.getX() + room.getWidth(); x++) {
-                    map.setTile(x, y, '.');
+                    Cell cell = map.getCell(x, y);
+                    cell.setType("room");
                 }
             }
         }
         connectRooms();
         addWalls();
+
+        addDecorations();
+
         smoothMap();
         addExit();
 
     }
 
     private void connectRooms() {
+        Cell cell;
         for (int i = 0; i < rooms.size() - 1; i++) {
             int x1 = rooms.get(i).getCenterX(), y1 = rooms.get(i).getCenterY();
             int x2 = rooms.get(i + 1).getCenterX(), y2 = rooms.get(i + 1).getCenterY();
 
             for (int x = Math.min(x1, x2); x <= Math.max(x1, x2); x++) {
-                if (map.getTile(x, y1) == ' ') map.setTile(x, y1, '.');
+                cell = map.getCell(x, y1);
+                if (cell.getType().equals("empty")) cell.setType("room");
             }
 
             for (int y = Math.min(y1, y2); y <= Math.max(y1, y2); y++) {
-                if (map.getTile(x2, y) == ' ') map.setTile(x2, y, '.');
+                cell = map.getCell(x2, y);
+                if (cell.getType().equals("empty")) cell.setType("room");
             }
         }
     }
 
     private void addWalls() {
+        Cell cell;
         for (int y = 1; y < map.getHeight(); y++) {
             for (int x = 1; x < map.getWidth(); x++) {
 
-                if (map.getTile(x, y) == '.') {
+                if (map.getCell(x, y).getType().equals("room")) {
                     try {
                         for (int neighY = -1; neighY <= 1; neighY++) {
                             for (int neighX = -1; neighX <= 1; neighX++) {
-
-                                if (map.getTile(x + neighX, y + neighY) == ' ') {
-                                    map.setTile(x + neighX, y + neighY, '#');
+                                cell = map.getCell(x + neighX, y + neighY);
+                                if (cell.getType().equals("empty")) {
+                                    cell.setTile('#');
                                 }
 
                             }
@@ -96,16 +104,39 @@ public class LevelGenerator {
 
     }
 
+    private void addDecorations() {
+        for (Room room : rooms) {
+            addRandomDots(room);
+        }
+    }
+
+    private void addRandomDots(Room room) {
+        int dotCount = (room.getWidth() * room.getHeight()) / 5;
+
+        for (int i = 0; i < dotCount; i++) {
+            int rx = room.getX() + 1 + random.nextInt(room.getWidth() - 1);
+            int ry = room.getY() + 1 + random.nextInt(room.getHeight() - 1);
+
+            if (map.getTile(rx, ry) == ' ') {
+                if (random.nextInt(2) == 1) {
+                    map.setTile(rx, ry, '.');
+                } else {
+                    map.setTile(rx, ry, ',');
+                }
+            }
+        }
+    }
+
     private void addExit() {
-        Random random = new Random();
         Room randomRoom = rooms.get(random.nextInt(0, rooms.size()));
 
         int randX, randY;
-
+        Cell cell;
         do {
             randX = random.nextInt(randomRoom.getX() + 1, randomRoom.getX() + randomRoom.getWidth());
             randY = random.nextInt(randomRoom.getY() + 1, randomRoom.getY() + randomRoom.getHeight());
-        }while (countAdjacentWalls(randX, randY) == 2);
+            cell = map.getCell(randX, randY);
+        } while (countAdjacentWalls(randX, randY) == 2 && cell.getEntity() != null);
 
         map.setTile(randX, randY, '>');
     }
@@ -157,35 +188,37 @@ public class LevelGenerator {
     }
 
     public void generateItem() {
-        Random random = new Random();
         int itemCount = random.nextInt(rooms.size() - 1);
 
         System.out.println("Items count - " + itemCount);
 
+        Cell cell;
         for (int i = 0; i < itemCount; i++) {
             int x, y;
             do {
-                Room randomRoom = rooms.get(new Random().nextInt(rooms.size()));
+                Room randomRoom = rooms.get(random.nextInt(rooms.size()));
                 x = random.nextInt(randomRoom.getX() + 1, randomRoom.getX() + randomRoom.getWidth() - 1);
                 y = random.nextInt(randomRoom.getY() + 1, randomRoom.getY() + randomRoom.getHeight() - 1);
-            } while (map.getTile(x, y) != '.');
+                cell = map.getCell(x, y);
+            } while (!cell.isWalkable() && cell.getEntity() != null);
 
             Item item = new HealthPotion();
-            map.getCell(x,y).setEntity(item);
+            map.getCell(x, y).setEntity(item);
         }
     }
 
     public Player generatePlayer() {
-        Random random = new Random();
 
         Player player = new Player();
+        Cell cell;
         int x, y;
         do {
             Room randomRoom = rooms.get(random.nextInt(0, rooms.size()));
             x = randomRoom.getCenterX();
             y = randomRoom.getCenterY();
-        } while (map.getTile(x, y) != '.');
-        map.getCell(x,y).setEntity(player);
+            cell = map.getCell(x, y);
+        } while (!cell.isWalkable() && cell.getEntity() != null);
+        map.getCell(x, y).setEntity(player);
 
         return player;
     }
@@ -193,40 +226,40 @@ public class LevelGenerator {
     public void placePlayer(Player player) {
 
         int x, y;
+        Cell cell;
         do {
-            Room randomRoom = rooms.get(new Random().nextInt(rooms.size()));
+            Room randomRoom = rooms.get(random.nextInt(rooms.size()));
             x = randomRoom.getCenterX();
             y = randomRoom.getCenterY();
-        } while (map.getTile(x, y) != '.');
-        map.getCell(x,y).setEntity(player);
+            cell = map.getCell(x,y);
+        } while (!cell.isWalkable() && cell.getEntity() != null);
+        map.getCell(x, y).setEntity(player);
     }
 
-    public void generateEnemies(Player player) {
+    public void generateEnemies() {
 
         int enemiesCount = rooms.size() - 2;
         if (enemiesCount <= 0) return;
 
         System.out.println("Enemies count - " + enemiesCount);
 
-        int x, y, playerX, playerY;
-        playerX = player.getX();
-        playerY = player.getY();
-
+        int x, y;
+        Cell cell;
         for (int i = 0; i < enemiesCount; i++) {
 
             do {
                 Room randomRoom = rooms.get(random.nextInt(0, rooms.size()));
                 x = random.nextInt(randomRoom.getX() + 1, randomRoom.getX() + randomRoom.getWidth() - 1);
                 y = random.nextInt(randomRoom.getY() + 1, randomRoom.getY() + randomRoom.getHeight() - 1);
-
-            } while (x == playerX && y == playerY && map.getTile(x, y) != '.');
+                cell = map.getCell(x,y);
+            } while (!cell.isWalkable() && cell.getEntity() != null);
             Enemy enemy = getRandomEnemy();
-            map.getCell(x,y).setEntity(enemy);
+            map.getCell(x, y).setEntity(enemy);
         }
     }
 
     private Enemy getRandomEnemy() {
-        return switch (new Random().nextInt(2)) {
+        return switch (random.nextInt(2)) {
             case 1 -> new Ork();
             default -> new Goblin();
         };

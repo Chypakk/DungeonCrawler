@@ -81,33 +81,6 @@ public class Render {
                 graphics.setForegroundColor(color);
                 graphics.setCharacter(x, y, symbol);
 
-//                if (cell.getEntity() != null) {
-//                    if (entity instanceof Enemy) {
-//                        if (cell.isVisible()) {
-//                            graphics.setForegroundColor(entity.getColor());
-//                            graphics.setCharacter(x, y, entity.getSymbol());
-//                        }
-//                        else {
-//                            char tile = cell.getTile();
-//                            graphics.setForegroundColor(getTileColor(tile, cell.isVisible()));
-//                            graphics.setCharacter(x, y, tile);
-//                        }
-//                    } else if (entity instanceof Item) {
-//
-//                        if (cell.isVisible()) {
-//                            graphics.setForegroundColor(entity.getColor());
-//                        } else {
-//                            graphics.setForegroundColor(TextColor.ANSI.BLACK_BRIGHT);
-//                        }
-//                        graphics.setCharacter(x, y, entity.getSymbol());
-//                    }
-//
-//                } else {
-//                    char tile = cell.getTile();
-//                    graphics.setForegroundColor(getTileColor(tile, cell.isVisible()));
-//                    graphics.setCharacter(x, y, tile);
-//                }
-
             }
         }
 

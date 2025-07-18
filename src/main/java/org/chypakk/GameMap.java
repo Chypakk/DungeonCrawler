@@ -28,7 +28,7 @@ public class GameMap {
     private void init() {
         for (int y = 0; y < height; y++) {
             for (int x = 0; x < width; x++) {
-                cells[y][x] = new Cell(x, y, ' ');
+                cells[y][x] = new Cell(x, y, ' ', "empty");
             }
         }
     }
