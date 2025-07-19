@@ -252,10 +252,24 @@ public class LevelGenerator {
                 x = random.nextInt(randomRoom.getX() + 1, randomRoom.getX() + randomRoom.getWidth() - 1);
                 y = random.nextInt(randomRoom.getY() + 1, randomRoom.getY() + randomRoom.getHeight() - 1);
                 cell = map.getCell(x,y);
-            } while (!cell.isWalkable() && cell.getEntity() != null);
+            } while (!cell.isWalkable() || cell.getEntity() != null || playerAround(cell));
             Enemy enemy = getRandomEnemy();
             map.getCell(x, y).setEntity(enemy);
         }
+    }
+
+    private boolean playerAround(Cell cell){
+        int xCell = cell.getX();
+        int yCell = cell.getY();
+
+        for (int y = -1; y <= 1; y++) {
+            for (int x = -1; x <= 1; x++) {
+                Cell checkCell = map.getCell(xCell + x, yCell + y);
+                if (checkCell.getEntity() instanceof Player) return true;
+            }
+        }
+
+        return false;
     }
 
     private Enemy getRandomEnemy() {
