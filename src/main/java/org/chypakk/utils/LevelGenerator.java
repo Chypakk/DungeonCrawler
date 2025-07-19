@@ -9,6 +9,7 @@ import org.chypakk.model.actors.Player;
 import org.chypakk.model.Room;
 import org.chypakk.model.items.HealthPotion;
 import org.chypakk.model.items.Item;
+import org.chypakk.model.items.Sword;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -136,7 +137,7 @@ public class LevelGenerator {
             randX = random.nextInt(randomRoom.getX() + 1, randomRoom.getX() + randomRoom.getWidth());
             randY = random.nextInt(randomRoom.getY() + 1, randomRoom.getY() + randomRoom.getHeight());
             cell = map.getCell(randX, randY);
-        } while (countAdjacentWalls(randX, randY) == 2 && cell.getEntity() != null);
+        } while (countAdjacentWalls(randX, randY) == 2 || cell.getEntity() != null);
 
         map.setTile(randX, randY, '>');
     }
@@ -202,7 +203,7 @@ public class LevelGenerator {
                 cell = map.getCell(x, y);
             } while (!cell.isWalkable() && cell.getEntity() != null);
 
-            Item item = new HealthPotion();
+            Item item = new Sword(1);
             map.getCell(x, y).setEntity(item);
         }
     }

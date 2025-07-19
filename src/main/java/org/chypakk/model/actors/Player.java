@@ -1,11 +1,15 @@
 package org.chypakk.model.actors;
 
 import com.googlecode.lanterna.TextColor;
+import org.chypakk.model.items.Equipment;
 import org.chypakk.model.items.Item;
+import org.chypakk.model.items.Sword;
 
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+
+import static org.chypakk.model.items.EquipmentSlot.WEAPON;
 
 public class Player extends Actor {
 
@@ -45,8 +49,21 @@ public class Player extends Actor {
     }
 
     public void useItem(Item item) {
-            item.use(this);
-            inventory.remove(selectedItemIndex);
+        if (item instanceof Equipment) useEquipment(item);
+        else useUsable(item);
+//        if (item instanceof Equipment) return;
+//        inventory.remove(selectedItemIndex);
+    }
+
+    private void useEquipment(Item item) {
+        Equipment equip = (Equipment) item;
+        if (equip.isEquipped()) unEquip(equip);
+        else equip(equip);
+    }
+
+
+    private void useUsable(Item item) {
+        item.use(this);
     }
 
     public int getInventoryPage() {
@@ -87,5 +104,24 @@ public class Player extends Actor {
             selectedItemIndex = pageItems.size() - 1;
         }
         return pageItems.get(selectedItemIndex);
+    }
+
+    public void equip(Equipment equipment) {
+        switch (equipment.getSlot()) {
+            case WEAPON:
+                equipment.setEquipped(true);
+                Sword sword = (Sword) equipment;
+                setAttackStrength(getAttackStrength() + sword.getAttackBonus());
+        }
+    }
+
+
+    private void unEquip(Equipment equip) {
+        switch (equip.getSlot()) {
+            case WEAPON:
+                equip.setEquipped(false);
+                Sword sword = (Sword) equip;
+                setAttackStrength(getAttackStrength() - sword.getAttackBonus());
+        }
     }
 }

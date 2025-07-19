@@ -8,6 +8,7 @@ import org.chypakk.model.Entity;
 import org.chypakk.model.actors.Enemy;
 import org.chypakk.GameMap;
 import org.chypakk.model.actors.Player;
+import org.chypakk.model.items.Equipment;
 import org.chypakk.model.items.Item;
 
 import java.io.IOException;
@@ -126,9 +127,13 @@ public class Render {
                 prefix = "> ";
             }
 
+            if (item instanceof Equipment && ((Equipment) item).isEquipped()){
+                prefix = "> E";
+            }
+
             graphics.setBackgroundColor(bg);
             graphics.setForegroundColor(fg);
-            graphics.putString(3, 3 + i, prefix + item.getSymbol() + " " + item.getName());
+            graphics.putString(3, 3 + i, prefix + " " + item.getName());
 
         }
 
