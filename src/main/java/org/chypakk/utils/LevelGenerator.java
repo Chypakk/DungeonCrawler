@@ -34,13 +34,23 @@ public class LevelGenerator {
     private void generateRooms() {
         int COUNT_ROOMS = random.nextInt(3, 7);
 
-        for (int i = 0; i < COUNT_ROOMS; i++) {
-            rooms.add(new Room(
-                    random.nextInt(2, map.getWidth() - 11),
-                    random.nextInt(2, map.getHeight() - 9),
-                    random.nextInt(4, 10),
-                    random.nextInt(3, 8)
-            ));
+        rooms.add(new Room(
+                        random.nextInt(2, map.getWidth() - 11),
+                        random.nextInt(2, map.getHeight() - 9),
+                        random.nextInt(4, 10),
+                        random.nextInt(3, 8)
+                )
+        );
+
+        for (int i = 1; i < COUNT_ROOMS; i++) {
+            Room prevRoom = rooms.get(i-1);
+            Room newRoom = null;
+
+            while(!isRoomLocatedMap(newRoom)){
+                newRoom = generateRoomNear(prevRoom);
+            }
+
+            rooms.add(newRoom);
         }
 
         for (var room : rooms) {
@@ -59,6 +69,35 @@ public class LevelGenerator {
         smoothMap();
         addExit();
 
+    }
+
+    private Room generateRoomNear(Room prevRoom) {
+        int prevCenterX = prevRoom.getCenterX(), prevCenterY = prevRoom.getCenterY();
+
+        double angle = random.nextDouble() * 2 * Math.PI;
+        double distance = random.nextDouble(0.1, 1.0) * 30;
+        int offsetX = (int)(Math.cos(angle) * distance);
+        int offsetY = (int)(Math.sin(angle) * distance);
+
+        int width = random.nextInt(4, 10);
+        int height = random.nextInt(3, 8);
+
+        int centerX = prevCenterX + offsetX;
+        int centerY = prevCenterY + offsetY;
+
+        int x = centerX - width / 2;
+        int y = centerY - height / 2;
+
+        return new Room(x, y, width, height);
+    }
+
+    private boolean isRoomLocatedMap(Room room) {
+        if (room == null) return false;
+
+        return room.getX() >= 2
+               && room.getY() >= 2
+               && room.getX() + room.getWidth() <= map.getWidth() - 2
+               && room.getY() + room.getHeight() <= map.getHeight() - 2;
     }
 
     private void connectRooms() {
@@ -180,7 +219,7 @@ public class LevelGenerator {
                 int checkY = y + ny;
 
                 if (map.isInBounds(checkX, checkY) &&
-                        map.getTile(checkX, checkY) == '#') {
+                    map.getTile(checkX, checkY) == '#') {
                     count++;
                 }
             }
@@ -232,7 +271,7 @@ public class LevelGenerator {
             Room randomRoom = rooms.get(random.nextInt(rooms.size()));
             x = randomRoom.getCenterX();
             y = randomRoom.getCenterY();
-            cell = map.getCell(x,y);
+            cell = map.getCell(x, y);
         } while (!cell.isWalkable() && cell.getEntity() != null);
         map.getCell(x, y).setEntity(player);
     }
@@ -252,14 +291,14 @@ public class LevelGenerator {
                 Room randomRoom = rooms.get(random.nextInt(0, rooms.size()));
                 x = random.nextInt(randomRoom.getX() + 1, randomRoom.getX() + randomRoom.getWidth() - 1);
                 y = random.nextInt(randomRoom.getY() + 1, randomRoom.getY() + randomRoom.getHeight() - 1);
-                cell = map.getCell(x,y);
+                cell = map.getCell(x, y);
             } while (!cell.isWalkable() || cell.getEntity() != null || playerAround(cell));
             Enemy enemy = getRandomEnemy();
             map.getCell(x, y).setEntity(enemy);
         }
     }
 
-    private boolean playerAround(Cell cell){
+    private boolean playerAround(Cell cell) {
         int xCell = cell.getX();
         int yCell = cell.getY();
 

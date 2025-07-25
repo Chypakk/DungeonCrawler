@@ -10,7 +10,7 @@ public class Sword extends Equipment{
         this.attackBonus = attackBonus;
 
         setSlot(EquipmentSlot.WEAPON);
-        setColor(TextColor.ANSI.YELLOW);
+        setColor(TextColor.ANSI.WHITE);
         setName("Меч ");
         setSymbol('|');
         setDescription("Атака - " + attackBonus);
