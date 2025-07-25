@@ -2,18 +2,16 @@ package org.chypakk.model.actors;
 
 import com.googlecode.lanterna.TextColor;
 import org.chypakk.model.items.Equipment;
+import org.chypakk.model.items.EquipmentSlot;
 import org.chypakk.model.items.Item;
 import org.chypakk.model.items.Sword;
 
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.List;
-
-import static org.chypakk.model.items.EquipmentSlot.WEAPON;
+import java.util.*;
 
 public class Player extends Actor {
 
     private final List<Item> inventory = new ArrayList<>();
+    private Map<EquipmentSlot, Equipment> equipment = new EnumMap<>(EquipmentSlot.class);;
 
 
     private int inventoryPage;
@@ -106,11 +104,17 @@ public class Player extends Actor {
         return pageItems.get(selectedItemIndex);
     }
 
-    public void equip(Equipment equipment) {
-        switch (equipment.getSlot()) {
+    public void equip(Equipment item) {
+        switch (item.getSlot()) {
             case WEAPON:
-                equipment.setEquipped(true);
-                Sword sword = (Sword) equipment;
+
+                if (equipment.containsKey(item.getSlot())){
+                    unEquip(equipment.get(item.getSlot()));
+                }
+
+                equipment.put(item.getSlot(), item);
+                item.setEquipped(true);
+                Sword sword = (Sword) item;
                 setAttackStrength(getAttackStrength() + sword.getAttackBonus());
         }
     }
